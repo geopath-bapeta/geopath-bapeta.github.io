@@ -50,11 +50,13 @@ function sunting() {
   const sel = (id, map, v, kos) => `<select data-prof="${id}" aria-label="${kos}"><option value="">${kos}</option>${Object.keys(map).map(k => `<option value="${k}"${v === k ? ' selected' : ''}>${E(map[k])}</option>`).join('')}</select>`;
   const chips = (grup, ids, nama) => `<div class="kisi">${ids.map(k => { const v = S.p[grup][k] || 0; return `<button type="button" class="chip" data-act="chip" data-g="${grup}" data-id="${E(k)}" data-v="${v}" aria-label="${E(nama(k))}: ${v === 1 ? 'dipilih' : v === -1 ? 'dihindari' : 'netral'}">${E(nama(k))}</button>`; }).join('')}</div>`;
   const bob = Object.keys(LBL).map(k => { const v = S.p.bobot[k] ?? 1; return `<div class="bobot" role="group" aria-label="${LBL[k]}"><span>${LBL[k]}</span>${['Rendah', 'Sedang', 'Tinggi'].map((t, i) => `<button type="button" data-act="bobot" data-g="${k}" data-id="${i}" aria-pressed="${v === i}">${t}</button>`).join('')}</div>`; }).join('');
-  return `<div class="sunting"><div class="dua">${sel('jur', GP.JUR, S.p.jur, 'Pilih jurusan')}${sel('level', GP.LEVEL, S.p.level, 'Pilih tingkat')}${sel('gaya', GP.GAYA, S.p.gaya, 'Tempat kerja: bebas')}</div>
+  const ok = S.ada && GP.cukup(S.p), atas = ok ? GP.skor(S.p)[0] : null;
+  return `<div class="sunting"><p class="kecil" style="font-size:15px">Hasil diperbarui otomatis setiap kali kamu mengubah pilihan. Tidak perlu memuat ulang halaman.</p><div class="dua">${sel('jur', GP.JUR, S.p.jur, 'Pilih jurusan')}${sel('level', GP.LEVEL, S.p.level, 'Pilih tingkat')}${sel('gaya', GP.GAYA, S.p.gaya, 'Tempat kerja: bebas')}</div>
   <div><small>Tingkat kepentingan</small>${bob}</div>
   <p class="kecil" style="font-size:15px">Ketuk sekali untuk <b>suka</b>, dua kali untuk <b>hindari</b>, tiga kali untuk netral.</p>
   <div><small>Minat</small>${chips('minat', Object.keys(GP.MINAT), k => GP.MINAT[k])}</div><div><small>Komoditas</small>${chips('kom', GP.KOM.filter(k => k !== 'Lintas komoditas'), k => k)}</div><div><small>Wilayah</small>${chips('wil', GP.WIL, k => k)}</div>
-  <details${S.bukaSkill ? ' open' : ''} id="dskill"><summary>Keterampilan (${Object.keys(S.p.skill).filter(k => S.p.skill[k]).length} dipilih)</summary>${chips('skill', Object.keys(GP.SKILL), k => GP.SKILL[k])}</details></div>`;
+  <details${S.bukaSkill ? ' open' : ''} id="dskill"><summary>Keterampilan (${Object.keys(S.p.skill).filter(k => S.p.skill[k]).length} dipilih)</summary>${chips('skill', Object.keys(GP.SKILL), k => GP.SKILL[k])}</details>
+  <div class="kini">${atas ? `<p role="status"><small>Paling cocok sekarang</small><b>${E(atas.r.n)}, ${atas.v}%</b></p><button type="button" class="btn" data-act="lihat">Lihat hasil</button>` : '<p role="status"><b>Pilih jurusan dan minimal satu minat</b><small>Hasil langsung muncul setelah itu.</small></p>'}</div></div>`;
 }
 
 /* ---------- halaman karier ---------- */
@@ -85,7 +87,7 @@ function gambar() {
   if (M) { urut = M.urut; h = M.kini; }
   else { skor = GP.skor(S.p); const x = skor.find(s => s.r.id === S.sel) || skor[0]; S.sel = x.r.id; h = GP.tulis(x, S.p, skor, PT); const t = S.semua ? skor : skor.slice(0, 5); if (!t.includes(x)) t.push(x); urut = t.map(s => ({ id: s.r.id, n: s.r.n, v: s.v })); }
   const bar = M || cukup;
-  const bRank = `<div class="isi blok"><h2>${M ? 'Jalur yang masuk akal buatmu' : cukup ? 'Jalur yang paling pas' : 'Jalur karier'}</h2>${bar ? `<div class="peringkat">${urut.map(s => `<button type="button" data-act="pilih" data-id="${E(s.id)}" aria-pressed="${s.id === S.sel}"><b>${E(s.n)}</b><span>${s.v}%</span><i style="--v:${s.v}%"></i></button>`).join('')}</div>` : ''}${M ? '' : `<button type="button" class="btn teks" data-act="semua">${cukup ? (S.semua ? 'Ringkas lagi' : `Lihat semua ${skor.length} jalur`) : 'Kembali ke daftar jalur'}</button>`}</div>`;
+  const bRank = `<div class="isi blok" id="k-rank"><h2>${M ? 'Jalur yang masuk akal buatmu' : cukup ? 'Jalur yang paling pas' : 'Jalur karier'}</h2>${bar ? `<div class="peringkat">${urut.map(s => `<button type="button" data-act="pilih" data-id="${E(s.id)}" aria-pressed="${s.id === S.sel}"><b>${E(s.n)}</b><span>${s.v}%</span><i style="--v:${s.v}%"></i></button>`).join('')}</div>` : ''}${M ? '' : `<button type="button" class="btn teks" data-act="semua">${cukup ? (S.semua ? 'Ringkas lagi' : `Lihat semua ${skor.length} jalur`) : 'Kembali ke daftar jalur'}</button>`}</div>`;
   const saran = M ? M.v.tanya.flatMap(t => t.opsi).slice(0, 5) : ['Aku nggak mau jauh dari rumah, di Jawa aja', 'Ternyata aku gak suka lapangan', 'Aku juga tertarik panas bumi'];
   const bObrol = S.ada ? `<div class="gudang"><div class="isi blok" id="k-obrol"><h2>Kurang pas? Bilang aja</h2>${S.obrol.map(t => `<div class="gelembung"><p class="aku">${E(t.q)}</p><p class="dia"${t.a ? '' : ' role="status"'}>${E(t.a || 'Sebentar, dipikir dulu…')}</p></div>`).join('')}${M && M.v.tanya.length ? `<p>${E(M.v.tanya.map(t => t.q).join(' '))}</p>` : ''}<div class="kisi">${saran.map(s => `<button type="button" class="chip" data-act="saran" data-id="${E(s)}">${E(s)}</button>`).join('')}</div>
     <form id="fobrol"><textarea id="obrol" rows="2" maxlength="1200" aria-label="Tambah, koreksi, atau tanya" placeholder="${M ? 'Tanya apa saja, atau ubah: gimana kalau aku ambil S2 dulu?' : 'Contoh: gapapa di lapangan, tapi jangan batubara'}">${E(S.draf)}</textarea><button class="btn">Kirim</button></form>${WASPADA(M ? 'Dijawab Claude. Jangan tulis data pribadi.' : 'Dihitung ulang di perangkatmu. Jangan tulis data pribadi.')}</div></div>` : '';
@@ -221,7 +223,7 @@ const AKSI = {
   async berkas(b) { if (!berkas) return; const t = b.dataset.id; try { const m = await GP.simpanBerkas(berkas[t], berkas.nama + '.' + t); if (m) toast(m); } catch (e) { $('#dstatus').textContent = 'Browser ini menolak unduhan. Tekan lama gambar di bawah untuk menyimpannya, atau buka lewat Safari / Chrome.'; } },
   lokal: mulai, tulisai: tulisAI, batal() { putus?.abort(); S.mode = 'cepat'; S.ai = null; S.edit = !GP.cukup(S.p); catat(); gambar(); },
   keai() { S.mode = 'ai'; S.sel = ''; S.edit = false; catat(); gambar(); },
-  manual() { S.mode = 'cepat'; S.edit = true; S.sel = ''; ke('karier'); }, edit() { S.edit = !S.edit; gambar(); },
+  manual() { S.mode = 'cepat'; S.edit = true; S.sel = ''; ke('karier'); }, edit() { S.edit = !S.edit; gambar(); }, lihat() { S.edit = false; gambar(); $('#k-rank')?.scrollIntoView(); },
   chip(b) { const g = S.p[b.dataset.g], k = b.dataset.id, v = +b.dataset.v, n = b.dataset.g === 'skill' ? (v ? 0 : 1) : v === 0 ? 1 : v === 1 ? -1 : 0; if (n) g[k] = n; else delete g[k]; ubah(); },
   bobot(b) { S.p.bobot[b.dataset.g] = +b.dataset.id; ubah(); },
   ptlain() { S.hal++; gambar(); $('#k-pt').scrollIntoView(); },
