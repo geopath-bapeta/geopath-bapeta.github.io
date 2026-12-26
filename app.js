@@ -44,7 +44,7 @@ function calonPT() {
 const POLA = [['#ffd970', 'pasir'], ['#c9d99a', 'lempung'], ['#7cc3dd', 'gamping'], ['#f0a07c', 'granit'], ['#c98f86', 'granit'], ['#b7a3c9', 'lempung']];
 const titik = t => E(t) + (/[.!?”]$/.test(t) ? '' : '.');
 const logBor = T => `<div class="log">${T.map((t, i) => { const w = POLA[i % POLA.length]; return `<time>${E(t[0])}</time><svg preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="${w[0]}"/><rect width="100%" height="100%" fill="url(#${w[1]})"/></svg><div><h3>${E(t[1])}</h3><p>${titik(t[2])}</p></div>`; }).join('')}</div>`;
-const LBL = { jurusan: 'Jurusan', minat: 'Minat', gaya: 'Tempat kerja', keterampilan: 'Keterampilan', komoditas: 'Komoditas' };
+const LBL = { jurusan: 'Jurusan', minat: 'Minat', gaya: 'Tempat kerja', keterampilan: 'Keterampilan', komoditas: 'Komoditas' }, LBLP = Object.assign({ posisi: 'Posisi yang disebut' }, LBL);
 
 const kurangApa = () => S.p.jur ? 'Pilih minimal satu minat' : Object.keys(S.p.minat).some(k => S.p.minat[k] === 1) ? 'Pilih jurusanmu' : 'Pilih jurusan dan minimal satu minat';
 const TANDA = { minat: 1, kom: 1, wil: 1 };
@@ -59,6 +59,7 @@ function sunting() {
   <p class="kecil" style="font-size:15px">Ketuk untuk memilih, ketuk lagi untuk membatalkan. Untuk menandai yang tidak kamu mau, pilih <b>Hindari</b> dulu.</p>
   ${kel('minat', 'Minat', chips('minat', Object.keys(GP.MINAT), k => GP.MINAT[k]))}${kel('kom', 'Komoditas', chips('kom', GP.KOM.filter(k => k !== 'Lintas komoditas'), k => k))}${kel('wil', 'Wilayah', chips('wil', GP.WIL, k => k))}
   <details${S.bukaSkill ? ' open' : ''} id="dskill"><summary>Keterampilan (${Object.keys(S.p.skill).filter(k => S.p.skill[k]).length} dipilih)</summary>${chips('skill', Object.keys(GP.SKILL), k => GP.SKILL[k])}</details>
+  <details${S.bukaIncar ? ' open' : ''} id="dincar"><summary>Posisi yang diincar (${Object.keys(S.p.incar).filter(k => S.p.incar[k] === 1).length} dipilih)</summary>${chips('incar', GP.ROLES.map(r => r.id), k => GP.ROLES.find(r => r.id === k).n)}</details>
   <div class="kini">${atas ? `<p role="status"><small>Paling cocok sekarang</small><b>${E(atas.r.n)}, ${atas.v}%</b></p><button type="button" class="btn" data-act="lihat">Lihat hasil</button>` : `<p role="status"><b>${kurang}</b><small>Hasil langsung muncul setelah itu.</small></p>`}</div></div>`;
 }
 
@@ -79,7 +80,7 @@ function pasangIsi(o, html) {
   const y = lama.getBoundingClientRect().top, kunci = b => `[data-act="${b.dataset.act}"][data-g="${b.dataset.g}"][data-id="${CSS.escape(b.dataset.id)}"]`;
   baru.querySelectorAll('button[data-g]').forEach(b => { const a = lama.querySelector(kunci(b)); if (a) ['data-v', 'aria-label', 'aria-pressed'].forEach(n => { if (b.hasAttribute(n) && a.getAttribute(n) !== b.getAttribute(n)) a.setAttribute(n, b.getAttribute(n)); }); });
   baru.querySelectorAll('select').forEach(b => { const a = lama.querySelector(`[data-prof="${b.dataset.prof}"]`); if (a && a.value !== b.value) a.value = b.value; });
-  lama.querySelector('summary').textContent = baru.querySelector('summary').textContent; lama.querySelector('.kini').innerHTML = baru.querySelector('.kini').innerHTML;
+  lama.querySelectorAll('summary').forEach((z, i) => { z.textContent = baru.querySelectorAll('summary')[i].textContent; }); lama.querySelector('.kini').innerHTML = baru.querySelector('.kini').innerHTML;
   while (lama.previousSibling) lama.previousSibling.remove(); while (baru.previousSibling) lama.parentNode.insertBefore(baru.parentNode.firstChild, lama);
   const r = o.querySelector('.ringkas'), rb = t.content.querySelector('.ringkas'); while (r.nextSibling) r.nextSibling.remove(); while (rb.previousSibling) rb.previousSibling.remove(); rb.remove(); o.append(t.content);
   const geser = lama.getBoundingClientRect().top - y; if (geser) scrollBy({ top: geser, behavior: 'instant' });
@@ -106,7 +107,7 @@ function gambar() {
   const bObrol = S.ada ? `<div class="gudang"><div class="isi blok" id="k-obrol"><h2>Kurang pas? Bilang aja</h2>${S.obrol.map(t => `<div class="gelembung"><p class="aku">${E(t.q)}</p><p class="dia"${t.a ? '' : ' role="status"'}>${E(t.a || 'Sebentar, dipikir dulu…')}</p></div>`).join('')}${M && M.v.tanya.length ? `<p>${E(M.v.tanya.map(t => t.q).join(' '))}</p>` : ''}<div class="kisi">${saran.map(s => `<button type="button" class="chip" data-act="saran" data-id="${E(s)}">${E(s)}</button>`).join('')}</div>
     <form id="fobrol"><textarea id="obrol" rows="2" maxlength="1200" aria-label="Tambah, koreksi, atau tanya" placeholder="${M ? 'Tanya apa saja, atau ubah: gimana kalau aku ambil S2 dulu?' : 'Contoh: gapapa di lapangan, tapi jangan batubara'}">${E(S.draf)}</textarea><button class="btn">Kirim</button></form>${WASPADA(M ? 'Dijawab Claude. Jangan tulis data pribadi.' : 'Dihitung ulang di perangkatmu. Jangan tulis data pribadi.')}</div></div>` : '';
   const bDetail = `<div class="isi blok" id="k-detail"><h2>${E(h.n)}</h2><p style="font-size:18px">${E(h.d)} ${E(h.info)}</p>
-    <div class="duo"><div class="tumpuk">${h.kenapa.length ? `<div><h3>Kenapa ini nyambung</h3>${h.kenapa.map(k => `<p style="margin-top:8px">${E(k)}</p>`).join('')}</div>` : ''}${h.kena.length ? `<p>Skornya turun karena ${E(h.kena.join(' dan '))}.</p>` : ''}${h.part && cukup ? `<details><summary>Rincian skor</summary><div class="ukur">${Object.keys(LBL).filter(k => h.part[k]).map(k => { const v = Math.round(h.part[k][1] * 100); return `<div><span>${LBL[k]}</span><i style="--v:${v}%"></i><b>${v}%</b></div>`; }).join('')}</div></details>` : ''}</div>
+    <div class="duo"><div class="tumpuk">${h.kenapa.length ? `<div><h3>Kenapa ini nyambung</h3>${h.kenapa.map(k => `<p style="margin-top:8px">${E(k)}</p>`).join('')}</div>` : ''}${h.kena.length ? `<p>Skornya turun karena ${E(h.kena.join(' dan '))}.</p>` : ''}${h.part && cukup ? `<details><summary>Rincian skor</summary><div class="ukur">${Object.keys(LBLP).filter(k => h.part[k]).map(k => { const v = Math.round(h.part[k][1] * 100); return `<div><span>${LBLP[k]}</span><i style="--v:${v}%"></i><b>${v}%</b></div>`; }).join('')}</div></details>` : ''}</div>
     <div class="tumpuk">${h.punya.length ? `<div><h3>Bekal yang sudah ada</h3><p>${E(h.punya.join(', '))}</p></div>` : ''}${h.kejar.length ? `<div><h3>Yang perlu dikejar</h3><ul class="butir">${h.kejar.map(k => `<li><b>${E(k.apa)}.</b> ${E(k.cara)}</li>`).join('')}</ul></div>` : ''}<div class="berat"><h3>Sisi beratnya</h3><p>${E(h.berat)}</p></div></div></div></div>`;
   const bLog = `<div class="gudang"><div class="isi blok" id="k-log"><h2>${(M ? {} : { mhs: 'Mulai dari semester ini', muda: 'Lanjut dari pengalamanmu', senior: 'Langkah berikutnya, bukan dari nol' })[S.p.level] || 'Dari sekarang ke depan'}</h2>${logBor(h.tahap)}${h.sert.length ? `<div><h3>Sertifikat dan organisasi</h3><ul class="butir">${h.sert.map(s => `<li>${E(s)}</li>`).join('')}</ul></div>` : ''}<p class="kecil">Waktunya perkiraan. Kecepatan tiap orang dan perusahaan berbeda.</p></div></div>`;
   const bRute = h.rute.length ? `<div class="isi blok" id="k-rute"><h2>${S.p.pindah ? 'Pintu pindah terdekat' : 'Kalau nanti berubah pikiran'}</h2><div class="rute">${h.rute.map(id => skor.find(z => z.r.id === id)).filter(Boolean).sort((p, q) => q.v - p.v).map(s => { const r = GP.ROLES.find(z => z.id === S.sel), sama = s.r.must.concat(s.r.nice).filter(k => r.must.concat(r.nice).includes(k)), tambah = s.r.must.filter(k => !sama.includes(k) && !GP.punya(s.r, k, S.p.skill)); return `<button type="button" data-act="pilih" data-id="${s.r.id}"><h3>${E(s.r.n)}</h3>${cukup ? `<span class="kecil">Cocok ${s.v}% dengan profilmu</span>` : ''}<span>${tambah.length ? 'Tambah ' + E(tambah.map(k => GP.SKILL[k]).join(', ')) + '.' : 'Keterampilan intinya sudah terpenuhi.'}</span></button>`; }).join('')}</div></div>` : '';
@@ -178,7 +179,7 @@ async function kirim(q) {
 
 /* ---------- titip label profil di alamat ---------- */
 /* Dipakai saat pindah dari peramban Instagram dkk. ke Safari / Chrome. Isinya hanya pilihan (bukan cerita atau CV), dan bagian setelah # tidak dikirim ke server. */
-const BEKAL = { jur: GP.JUR, level: GP.LEVEL, gaya: GP.GAYA }, KEL = { minat: GP.MINAT, kom: Object.fromEntries(GP.KOM.map(k => [k, 1])), wil: Object.fromEntries(GP.WIL.map(k => [k, 1])), skill: GP.SKILL };
+const BEKAL = { jur: GP.JUR, level: GP.LEVEL, gaya: GP.GAYA }, KEL = { minat: GP.MINAT, kom: Object.fromEntries(GP.KOM.map(k => [k, 1])), wil: Object.fromEntries(GP.WIL.map(k => [k, 1])), skill: GP.SKILL, incar: Object.fromEntries(GP.ROLES.map(r => [r.id, 1])), pernah: Object.fromEntries(GP.ROLES.map(r => [r.id, 1])) };
 function titip() { const p = { s: S.sel }; Object.keys(BEKAL).forEach(k => { if (S.p[k]) p[k] = S.p[k]; }); Object.keys(KEL).forEach(g => { if (Object.keys(S.p[g]).length) p[g] = S.p[g]; }); if (Object.keys(S.p.bobot).length) p.bobot = S.p.bobot; history.replaceState(null, '', '#karier/' + encodeURIComponent(JSON.stringify(p))); }
 function ambilTitipan() {
   const m = /^#karier\/(.+)$/.exec(location.hash); if (!m) return;
@@ -299,7 +300,7 @@ async function bukaUnduh() {
 }
 
 /* ---------- interaksi ---------- */
-const ubah = () => { S.ada = true; S.p.cv = false; S.sel = ''; S.hal = 0; if (S.mode === 'ai') S.mode = 'cepat'; S.bukaSkill = !!$('#dskill')?.open; catat(); gambar(); };
+const ubah = () => { S.ada = true; S.p.cv = false; S.sel = ''; S.hal = 0; if (S.mode === 'ai') S.mode = 'cepat'; S.bukaSkill = !!$('#dskill')?.open; S.bukaIncar = !!$('#dincar')?.open; catat(); gambar(); };
 const AKSI = {
   unduh: bukaUnduh, tutup() { if (DALAM) history.replaceState(null, '', '#karier'); const d = $('#dunduh'); if (d.close) d.close(); else d.removeAttribute('open'); },
   async berkas(b) { if (!berkas) return; const t = b.dataset.id; try { const m = await GP.simpanBerkas(berkas[t], berkas.nama + '.' + t); if (m) toast(m); } catch (e) { $('#dstatus').textContent = 'Browser ini menolak unduhan. Tekan lama gambar di bawah untuk menyimpannya, atau buka lewat Safari / Chrome.'; } },

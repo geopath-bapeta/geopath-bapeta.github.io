@@ -107,12 +107,27 @@ GP.klausa = function (t) {
 };
 
 /* ---------- 3. Baca profil ---------- */
-GP.kosong = function () { return { jur: '', level: '', gaya: '', minat: {}, kom: {}, wil: {}, skill: {}, bukti: {}, bobot: {}, pindah: false }; };
+/* nama posisi yang ditulis langsung, misalnya "mau jadi surveyor tambang" */
+var FM = '(?:foreman|group leader|supervisor|spv|superintendent|pengawas|mandor)', LAIN = 'geolog\\w*|survey\\w*|blast\\w*|peledak\\w*|hse|safety|k3|plant|mekani\\w*|maintenance|lab\\w*|environment\\w*|lingkungan|reklamasi|geotek\\w*|geotech\\w*|dewatering|logistik|proyek|sipil';
+GP.RX.posisi = {
+  expl: /exploration geolog|geolog(?:ist|i)? eksplorasi/, minegeo: new RegExp('mine geolog|geologist tambang|geolog tambang|grade control|pit geolog|(?:geolog\\w*) ' + FM + '|' + FM + ' geolog'), resgeo: /resource (?:geolog|model)|geolog(?:ical|y) model+er|\bmodel+er\b/,
+  database: /database geolog|geological database|data (?:analyst|analis|scientist|engineer)|analis data/, wellsite: /well ?site geolog|mud ?logger|core ?logger/, geophys: /geophysicist|geofisikawan|ahli geofisika|geophysical engineer(?!ing)/,
+  gis: /gis (?:specialist|spesialis|analyst|analis|officer|engineer|staff?)|ahli gis|kartografer|cartographer|remote sensing (?:specialist|analyst)/, mineplan: /mine ?plan(?:ner|ning)?\b|perencana(?:an)? tambang|(?:short|long)[- ]term plan/,
+  prodeng: new RegExp('mine (?:operation|production)|operasi (?:tambang|produksi)|operasional tambang|production engineer(?!ing)|pit control|dispatcher|kepala teknik tambang|\\bktt\\b|\\boperator (?:alat|hd|dump|dt|excavator|dozer|unit)|' + FM + '(?! (?:' + LAIN + '))'),
+  blast: new RegExp('blast(?:ing)? engineer|drill (?:and|&|n|dan) blast|juru ledak|\\bblaster\\b|(?:blast\\w*|peledak\\w*) ' + FM + '|' + FM + ' (?:blast|peledak)'), survey: /\bsurveyor\b|surveior|juru ukur|mine survey|(?:foreman|supervisor|spv|pengawas|group leader) survey|survey (?:foreman|supervisor|spv|engineer)/,
+  geotech: /geotech\w* engineer(?!ing)|geotek\w* engineer(?!ing)|(?:insinyur|engineer|ahli) geotek/, hydro: /h[yi]drogeolog(?:ist)?\b|ahli air tanah/, minewater: /dewatering|mine water|hydrology engineer(?!ing)|air tambang/,
+  enveng: /environment(?:al)? (?:engineer(?!ing)|officer|foreman|supervisor|staff?)|(?:officer|staf|engineer|foreman) lingkungan/, reclam: /(?:reclamation|rehab\w*|mine closure) (?:officer|engineer|foreman|supervisor)|(?:officer|foreman|staf|pengawas) reklamasi/,
+  amdal: /konsultan (?:lingkungan|amdal)|environmental consultant|(?:penyusun|tenaga ahli) amdal/, esg: /(?:esg|sustainability) (?:analyst|analis|officer|specialist|manager)/, hse: new RegExp('(?:hs?se|safety|ohs|k3|she) ?(?:officer|inspector|engineer|man|staff?|advisor|' + FM + ')|(?:officer|petugas|pengawas|foreman) (?:k3|hse|safety)'),
+  metal: /metallurgist|metalurgis\b|process engineer(?!ing)|smelter engineer/, labqc: /analis lab|lab(?:oratory)? analyst|qa ?\/? ?qc (?:analyst|geologist|officer|staff?)|\blaboran\b/, geoth: /geothermal (?:geolog|geosci|engineer|geophys)|ahli panas bumi/,
+  geohaz: /engineering geologist|geohazard (?:specialist|geolog|analyst)|ahli (?:geologi teknik|kebencanaan)|pengamat gunung|v[ou]lkanolog\b|volcanologist/, econ: /business analyst|mineral economi|commercial analyst|analis (?:bisnis|investasi)|investment analyst/, permit: /(?:permit\w*|compliance|licen[cs]e) officer|(?:staff?|officer) perizinan|inspektur tambang/,
+  riset: /(?:jadi|menjadi|sebagai) (?:seorang )?(?:peneliti|dosen|guru|ilmuwan)|geoscience researcher|science communicator|komunikator (?:sains|geosains)|content creator|konten kreator/, migas: /petroleum (?:geolog|geosci|engineer)|reservoir (?:engineer|geolog)|geologist (?:migas|minyak)/, geopark: /pengelola geopark|pemandu (?:geowisata|geopark|wisata)|interpreter geologi/
+};
+GP.kosong = function () { return { jur: '', level: '', gaya: '', incar: {}, pernah: {}, minat: {}, kom: {}, wil: {}, skill: {}, bukti: {}, bobot: {}, pindah: false }; };
 GP.FAKTOR = { 0: .2, 1: 1, 2: 2.4 }; /* rendah, sedang, tinggi */
 GP.baca = function (text) {
   var p = GP.kosong(), low = ' ' + String(text || '').toLowerCase() + ' ', cl = GP.klausa(low);
   /* jurusan: utamakan yang disebut setelah kata teknik / jurusan / lulusan */
-  var CTX = '(?:teknik|jurusan|prodi|program studi|lulusan|mahasiswa|mahasiswi|sarjana|fresh ?grad(?:uate)?|anak|alumni|ilmu|s1|s2|d3|d4|bachelor[^\\n]{0,20}|b\\.?sc[^\\n]{0,12})[ :\\-]*(?:di |dari |of |in |jurusan |teknik |ilmu |s1 |d3 |d4 |program studi )*';
+  var CTX = '(?:semester \\d|\\bsmt?r?\\.? ?\\d|teknik|jurusan|prodi|program studi|lulusan|mahasiswa|mahasiswi|sarjana|fresh ?grad(?:uate)?|anak|alumni|ilmu|s1|s2|d3|d4|bachelor[^\\n]{0,20}|b\\.?sc[^\\n]{0,12})[ :\\-]*(?:di |dari |of |in |jurusan |teknik |ilmu |s1 |d3 |d4 |program studi )*';
   var J = [['geofisika', 'geofisika|geophysic\\w*'], ['metalurgi', 'metalurgi|metallurg\\w*'], ['geodesi', 'geodesi|geomati\\w*|geodetic'], ['tambang', 'pertambangan|tambang|mining(?: engineering)?'],
     ['lingkungan', 'lingkungan|environment\\w*'], ['geologi', 'geologi|geology|geological|geological engineering'], ['geografi', 'geografi|geography'], ['k3', 'k3|keselamatan(?: dan kesehatan)? kerja|occupational'], ['lain', 'kimia|sipil|mesin|kehutanan|fisika|informatika|manajemen']];
   var best = [1e9, ''];
@@ -130,7 +145,7 @@ GP.baca = function (text) {
   while ((m = re.exec(low))) { var sek = low.slice(Math.max(0, m.index - 40), m.index) + m[2]; if (/pengalaman|kerja|bekerja|experience|di site|sebagai|jadi/.test(sek) && !/umur|usia/.test(sek)) th = Math.max(th, +m[1]); }
   if (/fresh ?grad|baru lulus|lulusan baru|baru wisuda/.test(low)) p.level = 'fresh';
   else if (th > 3) p.level = 'senior'; else if (th >= 1) p.level = 'muda';
-  else if (/semester \d|\bsm(?:t|str)\.? ?\d|\bsem\.? ?\d\b|masih kuliah|tingkat akhir|undergraduate student/.test(lowT) || /mahasisw|\bstudents?\b/.test(lowT) && !(p.cv && /lulusan|alumni|graduated/.test(lowT))) p.level = 'mhs';
+  else if (/semester \d|\bsm(?:t|str)?\.? ?\d|\bsem\.? ?\d\b|masih kuliah|tingkat akhir|undergraduate student/.test(lowT) || /mahasisw|\bstudents?\b/.test(lowT) && !(p.cv && /lulusan|alumni|graduated/.test(lowT))) p.level = 'mhs';
   /* gaya kerja, minat, komoditas, wilayah: per klausa, dengan negasi */
   p.pindah = /\bpindah (?:jalur|kari|ke|bidang|profesi)|ganti kari|banting setir|switch career|career change|alih profesi/.test(low);
   var gaya = 0, neg0 = false;
@@ -157,8 +172,15 @@ GP.baca = function (text) {
       if (belum && !/suka|minat|tertarik|ingin|mau|pengen/.test(c)) return;
       var u = uji(GP.RX.minat[k]); if (u && !(belum && u === -1)) tandai(p.minat, k, u);
     });
+    /* posisi: yang diincar dibedakan dari yang sedang atau pernah dijalani */
+    if (!/(?:lulusan|jurusan|sarjana|kata|teman|bapak|ayah|kakak|abang|om) (?:\S+ ){0,3}(?:engineer|dosen|geolog|surveyor|foreman)/.test(c)) {
+      var jalani = !mau && (p.cv || /sekarang|saat ini|\bsebagai\b|pernah|mantan|dulu|pengalaman|experience|magang|intern|\bkerja\b|bekerja|\d+ ?(?:tahun|thn|th|years?)\b/.test(c)), ada = 0;
+      var catatPos = function (k, u) { ada = 1; if (u === 1 && jalani) p.pernah[k] = 1; else { if (u === 1 && kini.length > 5) p.bukti['incar:' + k] = p.bukti['incar:' + k] || kini; if (p.incar[k] !== -1 || u === -1) p.incar[k] = u; } };
+      Object.keys(GP.RX.posisi).forEach(function (k) { if (k === 'prodeng' && new RegExp('(?:' + LAIN + ') ' + FM).test(c)) return; var u = uji(GP.RX.posisi[k]); if (u) catatPos(k, u); });
+      if (!ada && !jalani) [[/\bmin(?:e|ing) engineer(?!ing)|(?:insinyur|engineer) (?:per)?tambang/, ['mineplan', 'prodeng']], [/\bgeologist\b|(?:jadi|sebagai) (?:ahli )?geologi?\b|ahli geologi/, ['expl', 'minegeo']]].forEach(function (g) { var u = uji(g[0]); if (u) g[1].forEach(function (k) { catatPos(k, u); }); });
+    }
     Object.keys(GP.RX.skill).forEach(function (k) { if (GP.RX.skill[k].test(c) && !(belum || (n && uji(GP.RX.skill[k]) === -1))) p.skill[k] = 1; });
-    var lap = uji(/lapangan|\bfield\b|\bsite\b|outdoor|camp\b|remote area|\bhutan\b|panas[- ]?panasan/), kan = uji(/kantor|office|\bwfh\b|remote work|kerja remote|studio|depan (?:laptop|komputer)|indoor|di kota/);
+    var lap = uji(/lapangan|\bfield\b|\bsite\b|outdoor|camp\b|remote area|\bhutan\b|panas[- ]?panasan/), kan = !/\boffice\b/.test(c.replace(/(?:microsoft|ms\.?|open|libre) ?office/g, ' ')) && !/kantor|\bwfh\b|remote work|kerja remote|studio|depan (?:laptop|komputer)|indoor|di kota/.test(c) ? 0 : uji(/kantor|\boffice\b|\bwfh\b|remote work|kerja remote|studio|depan (?:laptop|komputer)|indoor|di kota/);
     if (/pengalaman|geological field|field ?work|kuliah lapangan/.test(c) && lap === 1) lap = .3;
     if (p.cv && !mau) lap = kan = 0;
     gaya += lap - kan;
@@ -170,7 +192,7 @@ GP.baca = function (text) {
   return p;
 };
 GP.cukup = function (p) {
-  var n = (p.jur ? 1 : 0) + (p.gaya ? 1 : 0) + Object.keys(p.minat).length + Object.keys(p.skill).length * .5 + Object.keys(p.kom).length * .5;
+  var n = (p.jur ? 1 : 0) + (p.gaya ? 1 : 0) + Object.keys(p.minat).length + Object.keys(p.skill).length * .5 + Object.keys(p.kom).length * .5 + (Object.keys(p.incar || {}).some(function (k) { return p.incar[k] === 1; }) || Object.keys(p.pernah || {}).length ? 1.5 : 0);
   return n >= 1.5;
 };
 
@@ -182,6 +204,8 @@ GP.punya = function (role, s, skill) {
 GP.skor = function (p) {
   function suka(o, v) { return Object.keys(o).filter(function (k) { return o[k] === v; }); }
   var mPos = suka(p.minat, 1), mNeg = suka(p.minat, -1), kPos = suka(p.kom, 1), kNeg = suka(p.kom, -1), adaSkill = Object.keys(p.skill).length;
+  var iPos = suka(p.incar || {}, 1), alam = p.pindah ? [] : suka(p.pernah || {}, 1), acuan = iPos.length ? iPos : alam;
+  function dekat(r) { return Math.max.apply(null, acuan.map(function (id) { var t = GP.ROLES.filter(function (z) { return z.id === id; })[0]; return id === r.id ? 1 : !t ? 0 : t.pindah.indexOf(r.id) >= 0 ? .55 : t.b === r.b ? .4 : .1; })); }
   return GP.ROLES.map(function (r) {
     var part = {}, semua = r.k.indexOf('*') >= 0;
     if (p.jur) part.jurusan = [.24, r.jur[p.jur] == null ? .1 : r.jur[p.jur]];
@@ -197,8 +221,10 @@ GP.skor = function (p) {
       part.keterampilan = [.2, Math.min(1, got / tot)];
     }
     if (kPos.length) part.komoditas = [.08, kPos.some(function (k) { return r.k.indexOf(k) >= 0; }) ? 1 : semua ? .75 : .1];
+    if (acuan.length) part.posisi = [iPos.length ? .34 : .2, dekat(r)];
     var sw = 0, sv = 0, isi = 0; Object.keys(part).forEach(function (k) { var b = (p.bobot || {})[k], w = part[k][0] * GP.FAKTOR[b == null ? 1 : b]; isi += part[k][0]; sw += w; sv += w * part[k][1]; });
     var v = sw ? sv / sw * (.76 + .24 * Math.min(1, isi)) : 0, kena = []; /* info sedikit = skor lebih rendah */
+    if ((p.incar || {})[r.id] === -1) { v *= .35; kena.push('posisi yang kamu hindari'); }
     if (p.gaya === 'kantor' && r.f >= .7) { v *= .6; kena.push('banyak di lapangan'); }
     if (p.gaya === 'lapangan' && r.f <= .2) { v *= .75; kena.push('lebih banyak di kantor'); }
     mNeg.forEach(function (k) { if ((r.i[k] || 0) >= .7) { v *= .4; kena.push('terkait ' + GP.MINAT[k].toLowerCase()); } else if ((r.i[k] || 0) >= .45) v *= .8; });
@@ -264,9 +290,11 @@ GP.ringkas = function (p) {
   function s(o, v, map) { return Object.keys(o).filter(function (k) { return o[k] === v; }).map(function (k) { return map ? map[k].charAt(0).toLowerCase() + map[k].slice(1) : k; }); }
   var a = [], hd = (p.level ? GP.LEVEL[p.level] : 'Kamu') + (p.jur ? (p.level ? ' ' : ' berlatar ') + (p.jur === 'lain' ? 'jurusan lain' : GP.JUR[p.jur]) : '');
   var mi = s(p.minat, 1, GP.MINAT), ko = s(p.kom, 1).map(function (x) { return x.toLowerCase(); }), wi = s(p.wil, 1);
+  var nm = function (o, v) { return Object.keys(o || {}).filter(function (k) { return o[k] === v; }).map(function (k) { return (GP.ROLES.filter(function (r) { return r.id === k; })[0] || {}).n; }).filter(Boolean); }, pI = nm(p.incar, 1), pP = nm(p.pernah, 1), pH = nm(p.incar, -1);
+  if (pI.length) a.push('mengincar posisi ' + j(pI.slice(0, 3))); if (pP.length) a.push('punya pengalaman sebagai ' + j(pP.slice(0, 3)));
   if (mi.length) a.push((p.cv && !p.niat ? 'pengalaman di ' : 'minat di ') + j(mi)); if (ko.length) a.push((p.cv ? 'pernah terlibat dengan ' : 'tertarik ') + j(ko)); if (wi.length) a.push('mau kerja di ' + j(wi));
   if (p.gaya) a.push({ lapangan: 'suka kerja lapangan', campur: 'mau campuran lapangan dan kantor', kantor: 'lebih pilih kerja kantor' }[p.gaya]);
-  var hi = s(p.minat, -1, GP.MINAT).concat(s(p.kom, -1).map(function (x) { return x.toLowerCase(); }), s(p.wil, -1));
+  var hi = s(p.minat, -1, GP.MINAT).concat(s(p.kom, -1).map(function (x) { return x.toLowerCase(); }), s(p.wil, -1), pH);
   if (!p.jur && !p.level && !a.length && !hi.length && !Object.keys(p.skill).length) return 'Belum ada yang terbaca dari ceritamu.';
   if (!p.jur && !p.level) { if (!a.length) hd = 'Jurusan dan minatmu belum disebut'; else { hd = a[0].charAt(0).toUpperCase() + a.shift().slice(1); if (a.length) hd += '; '+ a.join('; '); a = []; } }
   return hd + (a.length ? ': ' + a.join('; ') : '') + '.' + (hi.length ? ' Menghindari ' + j(hi) + '.' : '');

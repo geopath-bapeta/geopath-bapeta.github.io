@@ -17,6 +17,8 @@ GP.tulis = function (x, p, semua, list) {
   var r = x.r, G = GP._gab, kc = GP._kecil, pos = function (o) { return Object.keys(o).filter(function (k) { return o[k] === 1; }); };
   var mi = pos(p.minat), ko = pos(p.kom).filter(function (k) { return r.k.indexOf('*') >= 0 || r.k.indexOf(k) >= 0; }), wi = pos(p.wil), lvl = p.level || 'fresh';
   var kuat = mi.filter(function (k) { return (r.i[k] || 0) >= .55; }), sisa = mi.filter(function (k) { return (r.i[k] || 0) < .3; }), kenapa = [];
+  if ((p.incar || {})[r.id] === 1) kenapa.push(p.bukti['incar:' + r.id] ? 'Kamu menulis “' + p.bukti['incar:' + r.id] + '”' + (r.id === 'prodeng' && /operator/.test(p.bukti['incar:' + r.id]) ? '. Operator alat masuknya lewat pelatihan operator dan sertifikasi, bukan jalur engineer. Ini jalur terdekat yang ada di sini.' : ', dan ini jalurnya.' + (r.id === 'prodeng' && /foreman|group leader|pengawas|mandor/.test(p.bukti['incar:' + r.id]) ? ' Group leader atau foreman biasanya anak tangga pertamanya.' : '')) : 'Ini salah satu posisi yang kamu incar.');
+  else if ((p.pernah || {})[r.id] === 1) kenapa.push('Kamu sudah punya pengalaman di posisi ini.');
   /* 1. pakai kata-kata orangnya sendiri */
   if (kuat.length) {
     var kt = kuat.map(function (k) { return p.bukti['minat:' + k]; }).filter(Boolean)[0], nm = G(kuat.map(function (k) { return kc(GP.MINAT[k]); }));
@@ -57,6 +59,7 @@ GP.tambah = function (p, text) {
   ['minat', 'kom', 'wil', 'skill'].forEach(function (g) {
     Object.keys(q[g]).forEach(function (k) { if (p[g][k] === q[g][k]) return; p[g][k] = q[g][k]; n.push((q[g][k] === -1 ? 'hindari ' : '') + (g === 'minat' ? kc(GP.MINAT[k]) : g === 'skill' ? GP.SKILL[k] : k)); });
   });
+  ['incar', 'pernah'].forEach(function (g) { p[g] = p[g] || {}; Object.keys(q[g]).forEach(function (k) { if (p[g][k] === q[g][k]) return; p[g][k] = q[g][k]; var r = GP.ROLES.filter(function (z) { return z.id === k; })[0]; n.push((q[g][k] === -1 ? 'hindari posisi ' : g === 'incar' ? 'incar posisi ' : 'pengalaman sebagai ') + r.n); }); });
   function kc(s) { return GP._kecil(s); }
   Object.assign(p.bukti, q.bukti); if (q.pindah) p.pindah = true;
   return n;

@@ -72,7 +72,7 @@ GP.ROLES = [
  c:['owner','contractor','consultant'],must:['minescape','deswik','autocad'],nice:['surpac','excel','python','vulcan','slide'],alt:{minescape:['surpac','vulcan','micromine','datamine']},
  cari:['mine plan engineer','mining engineer','short term mine planner'],jalur:[['Junior Mine Plan Engineer','Rencana mingguan dan evaluasi progres'],['Mine Plan Engineer','Rencana bulanan sampai tahunan, pengawalan RKAB'],['Senior / Lead Planner','Long term plan dan optimasi pit'],['Technical Services Manager','Seluruh teknis: plan, geologi, survei, geotek']],
  porto:'Rancang pit sederhana dengan disposal dan jadwal 12 bulan, tampilkan stripping ratio per bulan.',berat:'Revisi tanpa henti karena kondisi lapangan berubah, dan tenggatnya ketat.',pindah:['prodeng','econ','resgeo']},
-{id:'prodeng',n:'Mine Operation Engineer',b:'Operasi tambang',d:'Mengatur alat, orang, dan urutan kerja di pit supaya produksi jalan dan aman.',
+{id:'prodeng',n:'Mine Operation Engineer',b:'Operasi tambang',d:'Mengatur alat, orang, dan urutan kerja di pit supaya produksi jalan dan aman. Termasuk foreman, group leader, dan supervisor produksi.',
  jur:{tambang:1,geologi:.35,k3:.3,lain:.25},i:{operasi:1,keselamatan:.45},f:.95,k:['*'],
  c:['contractor','owner'],must:['smkp','excel','pop'],nice:['autocad','minescape','laporan'],
  cari:['mine operation','foreman produksi','management trainee tambang'],jalur:[['Group Leader / Foreman','Paham siklus alat dan memimpin kru'],['Production Supervisor','Target shift, biaya, keselamatan'],['Superintendent','Satu area operasi penuh'],['Mine Manager / KTT','Tanggung jawab legal operasi tambang']],
