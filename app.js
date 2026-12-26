@@ -197,28 +197,79 @@ function ke(v) { if (location.hash === '#' + v) rute(); else location.hash = v; 
 
 /* ---------- baca CV ---------- */
 const muatSkrip = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('lib')); document.head.append(s); });
-const PUSTAKA = 'pustaka/';
-async function isiFile(f) {
+const PUSTAKA = 'pustaka/', OCR = PUSTAKA + 'tesseract/';
+const salah = t => Object.assign(new Error(t), { ramah: true });
+const JUDUL_CV = GP.JUDUL_CV;
+/* Nama biasanya tulisan paling besar, tapi di CV dua kolom letaknya bisa di tengah teks. Dipindah ke baris pertama supaya sensor menemukannya. b = [{ t: teks, h: tinggi huruf }] */
+function susunBaris(b, kali) {
+  b = b.filter(x => x.t.trim()); const h = b.map(x => x.h).sort((a, c) => a - c), tengah = h[h.length >> 1] || 1, besar = Math.max(0, ...b.map(x => /^[A-Za-z'’.,\- ]{3,60}$/.test(x.t.trim()) && !JUDUL_CV.test(x.t) ? x.h : 0));
+  if (besar > tengah * kali) { let i = b.findIndex(x => x.h === besar && !JUDUL_CV.test(x.t)), j = i; const mirip = x => x && x.h > besar * .8 && x.h > tengah * kali && /^[A-Za-z'’.,\- ]{2,40}$/.test(x.t.trim()) && !JUDUL_CV.test(x.t); while (mirip(b[i - 1]) && j - i < 2) i--; while (mirip(b[j + 1]) && j - i < 2) j++; const n = b.splice(i, j - i + 1); b.unshift({ t: n.map(x => x.t.trim()).join(' '), h: besar }); }
+  return b.map(x => x.t).join('\n');
+}
+/* Pembaca tulisan di gambar (Tesseract). Jalan di perangkat, dan berkasnya baru dimuat saat ada yang mengunggah gambar. */
+const SIMD = () => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } };
+let mesin = null, maju = () => {};
+async function siapkanMesin() {
+  if (mesin) return mesin; lapor('Membaca gambar: menyiapkan pembacanya dulu, sekitar 3 MB…');
+  const a = u => new URL(OCR + u, location.href.split('#')[0]).href;
+  try {
+    if (!window.Tesseract) await muatSkrip(OCR + 'tesseract.min.js');
+    mesin = await Promise.race([Tesseract.createWorker('ind', 1, { workerPath: a('worker.min.js'), corePath: a(SIMD() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'), langPath: a('').replace(/\/$/, ''), workerBlobURL: false, cacheMethod: 'none', logger: m => m.status === 'recognizing text' && maju(m.progress), errorHandler() {} }), new Promise((_, no) => setTimeout(() => no(new Error('lama')), 90000))]);
+    await mesin.setParameters({ tessedit_pageseg_mode: '3' }); /* kenali kolom, penting untuk CV dua kolom */
+  } catch (e) { throw new Error('lib'); }
+  return mesin;
+}
+const tutupMesin = () => { mesin?.terminate(); mesin = null; };
+/* kesalahan baca yang sering muncul, terutama yang bisa membuat kontak lolos dari sensor */
+const betulkan = t => t.replace(/^[ \t]*(?:[«»•¢©®°*·~]|e(?= [A-Z]))[ \t]*/gm, '- ').replace(/(\w) ?[@©®] ?(?=[\w-]+\.[a-z]{2})/gi, '$1@').replace(/\b([\w.+-]{3,}) ?(gmail|yahoo|ymail|outlook|hotmail|icloud)\.(?=com|co)/gi, '$1@$2.').replace(/(?:\+?62|\b[0Oo])[ .-]?8[\dOolI](?:[ .-]?[\dOolI|]){7,10}/g, m => m.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1')).replace(/\bO(?=u[aeio]|U[AEIO])/g, 'Q').replace(/g(?=u(?:ality|alif|arry|arries|artz|antity|ipment|isition|ire|ence\b|aternary))/g, 'q').replace(/\bOGIS\b/g, 'QGIS').replace(/\bOA ?\/ ?OC\b/g, 'QA/QC');
+async function bacaKanvas(c) {
+  const m = await siapkanMesin(), r = await Promise.race([m.recognize(c, {}, { text: false, blocks: true }), new Promise((_, no) => setTimeout(() => no(salah('Gambar ini terlalu berat untuk dibaca di perangkatmu. Potong per bagian, atau tempel isinya ke kotak di atas.')), 120000))]), b = [];
+  (r.data.blocks || []).forEach(k => k.paragraphs.forEach(p => p.lines.forEach(l => { const w = l.words.filter(q => q.confidence >= 35), t = w.map(q => q.text).join(' ').replace(/^[\s|_~=—–'"`]+|[\s|_~=—–'"`]+$/g, ''), tg = w.map(q => q.bbox.y1 - q.bbox.y0).sort((x, y) => x - y); if (l.confidence >= 50 && t) b.push({ t, h: tg[tg.length >> 1] }); })));
+  return b;
+}
+async function bacaGambar(f, ke) {
+  const u = URL.createObjectURL(f), im = new Image(); im.src = u;
+  try {
+    try { await im.decode(); } catch (e) { throw salah('Gambar ini tidak bisa dibuka. Simpan sebagai JPG atau PNG, lalu unggah lagi.'); }
+    /* diperbesar supaya huruf kecil terbaca; screenshot panjang dibaca per potongan */
+    const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(2, 2000 / w), pt = Math.floor(9e6 / (w * s * s)), n = Math.min(6, Math.max(1, Math.ceil((h - 40) / Math.max(1, pt - 40)))); let b = [];
+    for (let i = 0; i < n; i++) {
+      const y = i * (pt - 40), t = Math.min(pt, h - y), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(t * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, y, w, t, 0, 0, c.width, c.height);
+      let akhir = -1; maju = p => { const q = Math.floor((i + p) / n * 5) * 20; if (q !== akhir) lapor(`Membaca gambar${ke}: ${akhir = q}%`); }; b = b.concat(await bacaKanvas(c)); c.width = c.height = 0;
+    }
+    return betulkan(susunBaris(b, 1.5));
+  } finally { URL.revokeObjectURL(u); }
+}
+async function isiFile(f, ke) {
   const ext = f.name.split('.').pop().toLowerCase();
-  if (f.size > 12e6) throw new Error('File lebih dari 12 MB. Kompres dulu, ya.');
+  if (f.size > 12e6) throw salah('File lebih dari 12 MB. Kompres dulu, ya.');
+  if (/^(jpe?g|png|webp|heic|heif)$/.test(ext) || /^image\//.test(f.type)) { const t = await bacaGambar(f, ke); if (t.replace(/\s/g, '').length < 25) throw salah('Tulisan di gambar ini tidak terbaca. Pakai screenshot yang lebih tajam dan tegak, atau tempel isinya ke kotak di atas.'); return t; }
   if (ext === 'txt' || ext === 'md') return f.text();
   const buf = await f.arrayBuffer();
   if (ext === 'docx') { if (!window.mammoth) await muatSkrip(PUSTAKA + 'mammoth.browser.min.js'); return (await mammoth.extractRawText({ arrayBuffer: buf })).value; }
   if (ext === 'pdf') {
     if (!window.pdfjsLib) { await muatSkrip(PUSTAKA + 'pdf.min.js'); await muatSkrip(PUSTAKA + 'pdf.worker.min.js'); }
-    const d = await pdfjsLib.getDocument({ data: buf }).promise; let t = '';
-    for (let i = 1; i <= Math.min(d.numPages, 8); i++) { const c = await (await d.getPage(i)).getTextContent(); let y = null; c.items.forEach(z => { if (y !== null && Math.abs(z.transform[5] - y) > 3) t += '\n'; else if (t && !/\s$/.test(t)) t += ' '; t += z.str; y = z.transform[5]; }); t += '\n'; }
-    if (t.replace(/\s/g, '').length < 40) throw new Error('PDF ini berupa gambar hasil scan, jadi teksnya tidak terbaca. Salin isinya ke kotak di atas.');
+    const d = await pdfjsLib.getDocument({ data: buf }).promise; let b = [];
+    for (let i = 1; i <= Math.min(d.numPages, 8); i++) { const c = await (await d.getPage(i)).getTextContent(); let y = null; c.items.forEach(z => { const h = z.str.trim() ? Math.abs(z.transform[3]) || z.height : 0; if (y === null || Math.abs(z.transform[5] - y) > 3) b.push({ t: '', h: 0 }); const k = b[b.length - 1]; if (k.t && !/\s$/.test(k.t)) k.t += ' '; k.t += z.str; k.h = Math.max(k.h, h); y = z.transform[5]; }); }
+    if (b.map(x => x.t).join('').replace(/\s/g, '').length >= 40) return susunBaris(b, 1.3);
+    /* PDF hasil scan: halamannya dibaca sebagai gambar */
+    b = []; const n = Math.min(d.numPages, 4);
+    for (let i = 1; i <= n; i++) { const g = await d.getPage(i), v = g.getViewport({ scale: 2000 / g.getViewport({ scale: 1 }).width }), c = document.createElement('canvas'); c.width = v.width; c.height = Math.min(v.height, 4500); await g.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; let akhir = -1; maju = p => { const q = Math.floor(p * 5) * 20; if (q !== akhir) lapor(`Membaca hasil scan, halaman ${i} dari ${n}: ${akhir = q}%`); }; b = b.concat(await bacaKanvas(c)); c.width = c.height = 0; }
+    const t = betulkan(susunBaris(b, 1.5)); if (t.replace(/\s/g, '').length < 25) throw salah('Tulisan di PDF ini tidak terbaca. Salin isinya ke kotak di atas.');
     return t;
   }
-  throw new Error('Format ini belum didukung. Pakai PDF, DOCX, atau TXT.');
+  throw salah('Format ini belum didukung. Pakai PDF, DOCX, TXT, JPG, atau PNG.');
 }
 function lapor(t, awas) { const o = $('#lapor'); o.hidden = !t; o.textContent = t || ''; o.classList.toggle('awas', !!awas); }
 const sebut = f => Object.keys(f).join(', ');
-async function unggah(f) {
-  if (!f) return; lapor('Membaca CV…');
-  try { const s = await isiFile(f), r = GP.redact(s, true); S.teks = r.text.slice(0, 20000); $('#teks').value = S.teks; lapor(`CV terbaca. ${r.total ? `${r.total} data pribadi dibuang: ${sebut(r.found)}.` : 'Tidak ada data pribadi yang terdeteksi.'} Cek lagi teks di atas sebelum lanjut.`); }
-  catch (e) { lapor(e.message === 'lib' ? 'Pembaca file gagal dimuat. Cek koneksi, atau tempel isi CV ke kotak di atas.' : /belum|scan|MB/.test(e.message) ? e.message : 'File tidak bisa dibaca. Coba simpan ulang, atau tempel isinya ke kotak di atas.', true); }
+let sibuk = false;
+async function unggah(fs) {
+  fs = [...(fs || [])].slice(0, 6); if (!fs.length || sibuk) return; sibuk = true; $('#cari').disabled = true; lapor('Membaca CV…');
+  try {
+    const isi = []; let gagal = null; for (const f of fs) { try { isi.push(await isiFile(f, fs.length > 1 ? ` ${fs.indexOf(f) + 1} dari ${fs.length}` : '')); } catch (e) { gagal = e; if (fs.length === 1 || e.message === 'lib') throw e; } } if (!isi.length) throw gagal;
+    const r = GP.redact(isi.join('\n\n'), true); S.teks = r.text.slice(0, 20000); $('#teks').value = S.teks; lapor(`CV terbaca${gagal ? `, tapi ${fs.length - isi.length} dari ${fs.length} file gagal dibaca` : ''}. ${r.total ? `${r.total} data pribadi dibuang: ${sebut(r.found)}.` : 'Tidak ada data pribadi yang terdeteksi.'} Cek lagi teks di atas sebelum lanjut.`);
+  } catch (e) { lapor(e.message === 'lib' ? 'Pembaca file gagal dimuat. Cek koneksi, atau tempel isi CV ke kotak di atas.' : e.ramah ? e.message : 'File tidak bisa dibaca. Coba simpan ulang, atau tempel isinya ke kotak di atas.', true); }
+  finally { sibuk = false; $('#cari').disabled = false; tutupMesin(); }
 }
 function siapkan() {
   const r = GP.redact($('#teks').value); if (r.total) { $('#teks').value = r.text; toast(`${r.total} data pribadi dibuang`); } S.teks = r.text;
@@ -274,9 +325,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.prof) { S.p[t.dataset.prof] = t.value; ubah(); } });
 document.addEventListener('input', e => { if (e.target.id === 'obrol') S.draf = e.target.value; });
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'form') { if (!sample) mulai(); else if (siapkan()) tulisAI(); } if (e.target.id === 'fobrol') kirim($('#obrol').value); });
-$('#cv').addEventListener('change', e => { unggah(e.target.files[0]); e.target.value = ''; });
+$('#cv').addEventListener('change', e => { unggah(e.target.files); e.target.value = ''; });
 let tp; $('#teks').addEventListener('input', () => { S.teks = $('#teks').value; clearTimeout(tp); tp = setTimeout(() => { const r = GP.redact(S.teks); lapor(r.total ? `Terdeteksi data pribadi: ${sebut(r.found)}. Hapus dulu, atau akan dibuang otomatis saat kamu lanjut.` : '', !!r.total); }, 400); });
-const F = $('#form'); ['dragover', 'dragleave', 'drop'].forEach(n => F.addEventListener(n, e => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); F.classList.toggle('jatuh', n === 'dragover'); if (n === 'drop') unggah(e.dataTransfer.files[0]); }));
+const F = $('#form'); ['dragover', 'dragleave', 'drop'].forEach(n => F.addEventListener(n, e => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); F.classList.toggle('jatuh', n === 'dragover'); if (n === 'drop') unggah(e.dataTransfer.files); }));
 addEventListener('hashchange', rute);
 
 /* ---------- penghitung kunjungan ---------- */

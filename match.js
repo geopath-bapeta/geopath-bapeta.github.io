@@ -2,6 +2,7 @@
 var GP = typeof GP === 'undefined' ? (typeof require !== 'undefined' ? require('./roles.js') : {}) : GP;
 
 /* ---------- 1. Sensor data pribadi ---------- */
+GP.JUDUL_CV = /^[^A-Za-z]*(?:riwayat |data |about )?(?:pendidikan|education|pengalaman|(?:work |professional )?experience|employment|keahlian|(?:hard |soft |technical |key )?skills?|keterampilan|kemampuan|kompetensi|organisasi|organi[sz]ation|sertifikasi|sertifikat|certifi\w+|pelatihan|trainings?|kontak|contacts?|bahasa|languages?|profil|profile|summary|ringkasan|objective|tujuan|tentang|about|proyek|projects?|prestasi|penghargaan|awards?|achievements?|publikasi|publications?|referensi|references?|hobi|hobby|minat|interests?|software|tools)\b/i;
 GP.redact = function (src, dariCV) {
   var found = {}, t = String(src || '').replace(/\r/g, '');
   function cut(label, re, keep) {
@@ -32,12 +33,14 @@ GP.redact = function (src, dariCV) {
   if (dariCV) {
     var ln = t.split('\n'), n = 0;
     for (var x = 0; x < ln.length && n < 2; x++) {
-      var s = ln[x].trim();
+      var s = ln[x].replace(/^[\s|•*~_=-]+|[\s|•*~_=-]+$/g, '');
       if (!s) continue;
       n++;
+      if (GP.JUDUL_CV.test(s)) { if (n === 1 && !/^\W*(?:profil|profile|tentang|about|kontak|contact)/i.test(s)) break; continue; } /* CV yang namanya sudah dihapus: baris pertamanya judul bagian */
+      if (n === 2 && !/\s/.test(s)) continue;
       if (/^[A-Za-z'’.,\- ]{4,60}$/.test(s) && s.split(/\s+/).length <= 6 &&
           !/geolog|tambang|mining|engineer|lingkungan|curriculum|resume|vitae|profil|summary|universitas|teknik|environment|geofis|geophys|metal|geodes|about|tentang/i.test(s)) {
-        ln[x] = ''; found.nama = (found.nama || 0) + 1; break;
+        ln[x] = ''; found.nama = (found.nama || 0) + 1; if (/\s/.test(s)) { var rx = new RegExp(s.replace(/[^A-Za-z\s]/g, '.').replace(/\s+/g, '\\s+'), 'gi'); ln = ln.map(function (z) { return z.replace(rx, ' '); }); } /* nama yang sama di kepala halaman lain atau tanda tangan */ break;
       }
     }
     t = ln.join('\n');

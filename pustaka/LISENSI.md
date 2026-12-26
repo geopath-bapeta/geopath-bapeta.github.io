@@ -6,6 +6,9 @@ Berkas di folder ini dibuat oleh pihak lain dan dipakai sesuai lisensinya. Teks 
 | --- | --- | --- |
 | instrument-sans-*.woff2 | Instrument Sans, The Instrument Sans Project Authors | SIL Open Font License 1.1 (LISENSI-instrument-sans.txt) |
 | pdf.min.js, pdf.worker.min.js | PDF.js 3.11.174, Mozilla | Apache License 2.0 (LISENSI-pdfjs.txt) |
+| tesseract/tesseract.min.js, worker.min.js | Tesseract.js 7.0.0, Project Naptha | Apache License 2.0 (LISENSI-tesseract.txt) |
+| tesseract/tesseract-core-*.wasm.js | tesseract.js-core 7.0.0, berisi Tesseract OCR dan Leptonica | Apache License 2.0 (LISENSI-tesseract.txt), Leptonica BSD 2-Clause |
+| tesseract/ind.traineddata.gz | Data bahasa Indonesia, Tesseract OCR (tessdata_best) | Apache License 2.0 (LISENSI-tesseract.txt) |
 | mammoth.browser.min.js | Mammoth 1.6.0, Michael Williamson | BSD 2-Clause (LISENSI-mammoth.txt) |
 
 Mammoth memuat pustaka lain di dalamnya: JSZip (dipakai di bawah lisensi MIT), Underscore, Bluebird, xmlbuilder, xmldom, argparse, dan base64-js dengan lisensi MIT, serta lop dan dingbat-to-unicode dengan lisensi BSD 2-Clause.
