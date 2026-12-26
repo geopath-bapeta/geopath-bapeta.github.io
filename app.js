@@ -266,6 +266,6 @@ acakContoh(); muat();
 const pasang = d => { if (d && d.S) { Object.assign(S, d.S); $('#teks').value = S.teks || ''; } S.p = Object.assign(GP.kosong(), S.p); if (S.ai && S.ai.tunggu) { S.ai = null; S.mode = 'cepat'; } S.obrol = S.obrol.filter(t => t.a); rute(); };
 self.claude?.hot?.snapshot?.(() => ({ S }));
 if (self.claude?.hot?.ready) self.claude.hot.ready(pasang); else pasang();
-fetch('data/companies.json?v=90f20632').then(r => { if (!r.ok) throw 0; return r.json(); }).then(c => { PT = c; if (!(S.ai && S.ai.tunggu)) rute(); }).catch(() => {});
+fetch('data/companies.json?v=8b2aba7a').then(r => { if (!r.ok) throw 0; return r.json(); }).then(c => { PT = c; if (!(S.ai && S.ai.tunggu)) rute(); }).catch(() => {});
 self.claude?.use?.('sample')?.then(s => { if (!s) return; sample = s; $('#ketcari').innerHTML = 'Hasilnya ditulis Claude dari teks yang sudah disensor, memakai kuota akunmu. <button type="button" class="btn teks" data-act="lokal" style="padding:0;min-height:32px;font-size:inherit">Proses di perangkat saja</button>'; if (location.hash === '#karier' && !(S.ai && S.ai.tunggu)) gambar(); }).catch(() => {});
 }
