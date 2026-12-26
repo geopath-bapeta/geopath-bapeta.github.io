@@ -1,0 +1,1 @@
+Berkas kecil untuk menghitung kunjungan GeoPath. Tidak berisi data apa pun.

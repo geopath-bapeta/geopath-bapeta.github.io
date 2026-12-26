@@ -14,3 +14,5 @@ Pengguna bercerita atau mengunggah CV, lalu mendapat jalur karier yang cocok, la
 Contoh perusahaan bukan daftar lowongan. Cek izin dan lowongan di sumber resmi sebelum melamar.
 
 Lisensi font, pustaka, dan sumber data ada di `pustaka/LISENSI.md`.
+
+Jumlah kunjungan per hari: https://data.jsdelivr.com/v1/stats/packages/gh/geopath-bapeta/geopath-bapeta.github.io?period=month

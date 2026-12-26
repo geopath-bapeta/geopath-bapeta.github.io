@@ -279,6 +279,11 @@ let tp; $('#teks').addEventListener('input', () => { S.teks = $('#teks').value; 
 const F = $('#form'); ['dragover', 'dragleave', 'drop'].forEach(n => F.addEventListener(n, e => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); F.classList.toggle('jatuh', n === 'dragover'); if (n === 'drop') unggah(e.dataTransfer.files[0]); }));
 addEventListener('hashchange', rute);
 
+/* ---------- penghitung kunjungan ---------- */
+/* Memuat satu berkas kecil lewat jsDelivr, yang menampilkan jumlah muatan per hari secara terbuka. Tanpa cookie, tanpa isi cerita, tanpa alamat halaman.
+   Browser menyimpan berkasnya beberapa hari, jadi angkanya mendekati jumlah perangkat, bukan jumlah klik. Tidak jalan kalau pengunjung menyalakan sinyal privasi. */
+if (location.hostname === 'geopath-bapeta.github.io' && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') addEventListener('load', () => setTimeout(() => fetch('https://cdn.jsdelivr.net/gh/geopath-bapeta/geopath-bapeta.github.io@main/hitung.txt', { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {}), 1500));
+
 /* ---------- jalankan ---------- */
 acakContoh(); muat(); ambilTitipan();
 const pasang = d => { if (d && d.S) { Object.assign(S, d.S); $('#teks').value = S.teks || ''; } S.p = Object.assign(GP.kosong(), S.p); if (S.ai && S.ai.tunggu) { S.ai = null; S.mode = 'cepat'; } S.obrol = S.obrol.filter(t => t.a); rute(); };
