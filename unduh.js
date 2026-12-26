@@ -92,18 +92,29 @@ function panjang(B) { const h = B.reduce((n, b) => n + b.h, 0) + 120, s = Math.m
 /* PDF A4 */
 const H = 1754, PS = 595.28 / W, WIN = { '“': 147, '”': 148, '‘': 145, '’': 146, '–': 150, '—': 151, '•': 149, '…': 133 };
 const heks = t => [...t].map(h => { const n = h.charCodeAt(0), v = WIN[h] || (n < 256 ? n : 63); return v.toString(16).padStart(2, '0'); }).join('');
+/* bagi blok ke halaman A4. rapat: pengali jarak kosong, k: skala isi */
+function tata(B, luwes, rapat, k) {
+  const t = b => b.g.length ? b.h : b.h * rapat, atas = 70 / k, bts = (H - 84) / k, hal = [[]]; let y = atas;
+  B.forEach((b, i) => { let perlu = t(b), n = i; while (B[n].ikut && B[n + 1]) { n++; perlu += t(B[n]); } if (y + Math.min(perlu, bts - atas) > bts && hal[hal.length - 1].length) { hal.push([]); y = atas; if (!b.ikut && b.g.length === 0) return; } hal[hal.length - 1].push([b, y]); y += t(b); });
+  while (hal.length > 1 && hal[hal.length - 1].every(([b]) => b.g.length === 0)) hal.pop();
+  if (luwes) { const dasar = (H - 78) / k, ujung = h => h.reduce((n, [b, q]) => b.g.length ? Math.max(n, q + b.h) : n, 0), muat = h => ujung(h) + luwes.h <= dasar, akhir = hal[hal.length - 1], lain = hal.find(muat); if (muat(akhir)) akhir.push([luwes, ujung(akhir)]); else if (lain) lain.push([luwes, dasar - luwes.h]); else hal.push([[luwes, atas - 14]]); }
+  return hal;
+}
 async function pdf(B, judulPdf, situs) {
   const luwes = B.find(b => b.luwes); B = B.filter(b => !b.gambar && !b.luwes);
-  const hal = [[]]; let y = 70; const bts = H - 84;
-  B.forEach((b, i) => { let perlu = b.h, n = i; while (B[n].ikut && B[n + 1]) { n++; perlu += B[n].h; } if (y + Math.min(perlu, bts - 70) > bts && hal[hal.length - 1].length) { hal.push([]); y = 70; if (b.h < 60 && !b.ikut && b.g.length === 0) return; } hal[hal.length - 1].push([b, y]); y += b.h; });
-  while (hal.length > 1 && hal[hal.length - 1].every(([b]) => b.g.length === 0)) hal.pop();
-  if (luwes) { const dasar = H - 66, ujung = h => h.reduce((n, [b, q]) => b.g.length ? Math.max(n, q + b.h) : n, 0), muat = h => ujung(h) + luwes.h <= dasar, akhir = hal[hal.length - 1], lain = hal.find(muat); if (muat(akhir)) akhir.push([luwes, ujung(akhir)]); else if (lain) lain.push([luwes, dasar - luwes.h]); else hal.push([[luwes, 44]]); }
+  let r = 1, hal = tata(B, luwes, 1, 1);
+  /* halaman terakhir nyaris kosong: rapatkan jarak dulu, baru kecilkan sedikit (paling kecil 90%) */
+  const isiAkhir = hal[hal.length - 1].reduce((n, [b]) => n + (b.g.length ? b.h : 0), 0);
+  if (hal.length > 1 && isiAkhir < H * .36) for (const [rapat, kecil] of [[.6, 1], [.35, 1], [.5, .95], [.35, .9]]) { const coba = tata(B, luwes, rapat, kecil); if (coba.length < hal.length) { hal = coba; r = kecil; break; } }
+  const geser = W * (1 - r) / 2;
   const enc = new TextEncoder(), P = [], off = [0]; let pos = 0; const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; P.push(u); pos += u.length; }, obj = (n, d) => { off[n] = pos; put(`${n} 0 obj\n`); d(); put('\nendobj\n'); }, strm = (kamus, u) => { put(`<<${kamus}/Length ${u.length}>>stream\n`); put(u); put('\nendstream'); };
   put('%PDF-1.5\n%'); put(new Uint8Array([226, 227, 207, 211, 10]));
   const N = hal.length; obj(1, () => put('<</Type/Catalog/Pages 2 0 R/Lang(id-ID)>>')); obj(2, () => put(`<</Type/Pages/Count ${N}/Kids[${hal.map((_, i) => 5 + i * 3 + ' 0 R').join(' ')}]>>`));
   obj(3, () => put('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>')); obj(4, () => put(`<</Title<${heks(judulPdf)}>/Producer(GeoPath)>>`));
   for (let i = 0; i < N; i++) {
-    const [k, c] = kanvas(W, H, 1.6); c.rekam = { teks: [], link: [] }; hal[i].forEach(([b, q]) => b.g(c, q)); const kaki = `GeoPath by BAPETA GRUP, halaman ${i + 1} dari ${N}`; tulis(c, kaki, W - M - lebar(kaki, f(400, 19)), H - 44, f(400, 19), C.redup); if (situs) { tulis(c, situs, M, H - 44, f(600, 19), C.pinus); c.rekam.link.push(['https://' + situs, M, H - 66, lebar(situs, f(600, 19)), 32]); }
+    const [k, c] = kanvas(W, H, 1.6); c.rekam = { teks: [], link: [] }; c.save(); c.translate(geser, 0); c.scale(r, r); hal[i].forEach(([b, q]) => b.g(c, q)); c.restore();
+    c.rekam = { teks: c.rekam.teks.map(([t, x, q, z, w]) => [t, x * r + geser, q * r, z * r, w * r]), link: c.rekam.link.map(([u, x, q, w, h]) => [u, x * r + geser, q * r, w * r, h * r]) };
+    const kaki = `GeoPath by BAPETA GRUP, halaman ${i + 1} dari ${N}`; tulis(c, kaki, W - M - lebar(kaki, f(400, 19)), H - 44, f(400, 19), C.redup); if (situs) { tulis(c, situs, M, H - 44, f(600, 19), C.pinus); c.rekam.link.push(['https://' + situs, M, H - 66, lebar(situs, f(600, 19)), 32]); }
     const j = new Uint8Array(await (await blob(k, 'image/jpeg', .9)).arrayBuffer()), kw = k.width, kh = k.height; k.width = k.height = 1;
     const isi = `q 595.28 0 0 841.89 0 0 cm /I Do Q\nBT 3 Tr\n` + c.rekam.teks.map(([t, x, q, s, w]) => { const w0 = lebar(t, `400 ${s}px Helvetica, Arial, sans-serif`) || 1; return `/F ${(s * PS).toFixed(2)} Tf ${(100 * w / w0).toFixed(1)} Tz 1 0 0 1 ${(x * PS).toFixed(2)} ${(841.89 - q * PS).toFixed(2)} Tm <${heks(t + ' ')}> Tj`; }).join('\n') + '\nET';
     const an = c.rekam.link.map(([u, x, q, w, h]) => `<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[${[x * PS, 841.89 - (q + h) * PS, (x + w) * PS, 841.89 - q * PS].map(v => v.toFixed(1)).join(' ')}]/A<</S/URI/URI<${heks(u)}>>>>>`).join('');
