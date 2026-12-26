@@ -4,6 +4,7 @@
 const W = 1240, M = 84, L = W - M * 2, F = '"Instrument Sans", Arial, sans-serif', f = (w, s) => `${w} ${s}px ${F}`;
 const C = { ink: '#10251d', redup: '#4c6157', pinus: '#0b5d47', lapis: '#eef4ee', garis: '#d3dfd5', emas: '#e8b41c', merah: '#c23a1e' };
 const LITO = [['#ffd970', 'pasir'], ['#c9d99a', 'lempung'], ['#7cc3dd', 'gamping'], ['#f0a07c', 'granit'], ['#c98f86', 'granit'], ['#b7a3c9', 'lempung']];
+const SOSIAL = [['Instagram', '@bapetatraining', 'https://www.instagram.com/bapetatraining/'], ['TikTok', '@bapetatraining', 'https://www.tiktok.com/@bapetatraining'], ['LinkedIn', 'BAPETA Training', 'https://www.linkedin.com/in/bapeta-training-a25270279/']];
 const uk = document.createElement('canvas').getContext('2d');
 const lebar = (t, font) => { uk.font = font; return uk.measureText(t).width; };
 function bungkus(t, font, mx) { const o = []; let b = ''; String(t || '').split(/\s+/).forEach(k => { const c = b ? b + ' ' + k : k; if (b && lebar(c, font) > mx) { o.push(b); b = k; } else b = c; }); if (b) o.push(b); return o; }
@@ -23,10 +24,10 @@ function pola(c, jenis, x, y, w, h) {
 function susun(D, gambarLogo) {
   const B = [], blok = (h, g, ikut) => B.push({ h, g, ikut }), jarak = h => blok(h, () => {});
   const para = (t, font, x, mx, lh, warna) => { const b = bungkus(t, font, mx); b.forEach((s, i) => blok(lh, (c, y) => tulis(c, s, x, y + lh * .74, font, warna), i < b.length - 1 && b.length < 4)); };
-  const judul = t => { jarak(34); blok(54, (c, y) => tulis(c, t, M, y + 38, f(700, 36)), true); };
+  const judul = t => { jarak(26); blok(54, (c, y) => tulis(c, t, M, y + 38, f(700, 36)), true); };
   blok(118, (c, y) => {
     if (gambarLogo) c.drawImage(gambarLogo, M, y + 6, 288, 288 * gambarLogo.height / gambarLogo.width);
-    const a = 'GeoPath', b = 'Hasil pemetaan karier, ' + D.tanggal; tulis(c, a, W - M - lebar(a, f(700, 42)), y + 44, f(700, 42)); tulis(c, b, W - M - lebar(b, f(400, 22)), y + 80, f(400, 22), C.redup);
+    const a = 'GeoPath', b = 'Hasil pemetaan karier (versi beta), ' + D.tanggal; tulis(c, a, W - M - lebar(a, f(700, 42)), y + 44, f(700, 42)); tulis(c, b, W - M - lebar(b, f(400, 22)), y + 80, f(400, 22), C.redup);
   });
   /* pita utama */
   const nj = bungkus(D.n, f(700, 56), D.v ? L - 300 : L - 80), dj = bungkus(D.d, f(400, 25), D.v ? L - 300 : L - 80), hp = 74 + nj.length * 62 + dj.length * 35 + 34;
@@ -45,7 +46,7 @@ function susun(D, gambarLogo) {
   isi(kiri, 'Bekal yang sudah ada', f(700, 28), 44); isi(kiri, D.punya.join(', ') || 'Belum ada yang disebut.', f(400, 24), 34); kiri.push(['', f(400, 24), 20]); isi(kiri, 'Sisi beratnya', f(700, 28), 44, C.merah); isi(kiri, D.berat, f(400, 24), 34);
   isi(kanan, 'Yang perlu dikejar', f(700, 28), 44); if (!D.kejar.length) isi(kanan, 'Keterampilan intinya sudah lengkap.', f(400, 24), 34);
   D.kejar.forEach(k => { isi(kanan, k.apa, f(700, 24), 33); isi(kanan, k.cara, f(400, 24), 33); kanan.push(['', f(400, 24), 10]); });
-  const tg = a => a.reduce((n, x) => n + x[2], 0); jarak(36);
+  const tg = a => a.reduce((n, x) => n + x[2], 0); jarak(28);
   blok(Math.max(tg(kiri), tg(kanan)) + 10, (c, y) => [[kiri, M], [kanan, M + kol + 56]].forEach(([a, x]) => { let q = y; a.forEach(([s, font, lh, w]) => { if (s) tulis(c, s, x, q + lh * .74, font, w); q += lh; }); }));
   /* log bor */
   judul('Langkah dari sekarang');
@@ -75,6 +76,11 @@ function susun(D, gambarLogo) {
     }
   }
   if (!D.pt.length) peringatan();
+  /* kontak konsultasi: di PDF boleh pindah ke halaman yang masih punya ruang */
+  blok(108, (c, y) => {
+    y += 14; kotak(c, M, y, L, 94, 14, C.lapis); const jd = 'Konsultasi lebih lanjut'; tulis(c, jd, M + 30, y + 40, f(700, 26)); tulis(c, 'Bahas hasil ini bersama BAPETA Training di media sosial.', M + 30 + lebar(jd, f(700, 26)) + 20, y + 40, f(400, 21), C.redup);
+    let x = M + 30; SOSIAL.forEach(([n, akun, url]) => { const a = lebar(n, f(500, 21)) + 9, w = lebar(akun, f(600, 22)); tulis(c, n, x, y + 74, f(500, 21), C.redup); tulis(c, akun, x + a, y + 74, f(600, 22), C.pinus); c.fillStyle = C.pinus; c.fillRect(x + a, y + 79, w, 2); if (c.rekam) c.rekam.link.push([url, x, y + 50, a + w, 42]); x += a + w + 44; });
+  }); B[B.length - 1].luwes = true;
   jarak(24); if (D.situs) blok(34, (c, y) => { tulis(c, D.situs, M, y + 24, f(600, 20), C.pinus); if (c.rekam) c.rekam.link.push(['https://' + D.situs, M, y, lebar(D.situs, f(600, 20)), 32]); }), B[B.length - 1].gambar = true;
   return B;
 }
@@ -86,9 +92,11 @@ function panjang(B) { const h = B.reduce((n, b) => n + b.h, 0) + 120, s = Math.m
 const H = 1754, PS = 595.28 / W, WIN = { '“': 147, '”': 148, '‘': 145, '’': 146, '–': 150, '—': 151, '•': 149, '…': 133 };
 const heks = t => [...t].map(h => { const n = h.charCodeAt(0), v = WIN[h] || (n < 256 ? n : 63); return v.toString(16).padStart(2, '0'); }).join('');
 async function pdf(B, judulPdf, situs) {
-  B = B.filter(b => !b.gambar);
+  const luwes = B.find(b => b.luwes); B = B.filter(b => !b.gambar && !b.luwes);
   const hal = [[]]; let y = 70; const bts = H - 84;
   B.forEach((b, i) => { let perlu = b.h, n = i; while (B[n].ikut && B[n + 1]) { n++; perlu += B[n].h; } if (y + Math.min(perlu, bts - 70) > bts && hal[hal.length - 1].length) { hal.push([]); y = 70; if (b.h < 60 && !b.ikut && b.g.length === 0) return; } hal[hal.length - 1].push([b, y]); y += b.h; });
+  while (hal.length > 1 && hal[hal.length - 1].every(([b]) => b.g.length === 0)) hal.pop();
+  if (luwes) { const dasar = H - 74, ujung = h => h.reduce((n, [b, q]) => b.g.length ? Math.max(n, q + b.h) : n, 0), muat = h => ujung(h) + luwes.h <= dasar, akhir = hal[hal.length - 1], lain = hal.find(muat); if (muat(akhir)) akhir.push([luwes, ujung(akhir)]); else if (lain) lain.push([luwes, dasar - luwes.h]); else hal.push([[luwes, 44]]); }
   const enc = new TextEncoder(), P = [], off = [0]; let pos = 0; const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; P.push(u); pos += u.length; }, obj = (n, d) => { off[n] = pos; put(`${n} 0 obj\n`); d(); put('\nendobj\n'); }, strm = (kamus, u) => { put(`<<${kamus}/Length ${u.length}>>stream\n`); put(u); put('\nendstream'); };
   put('%PDF-1.5\n%'); put(new Uint8Array([226, 227, 207, 211, 10]));
   const N = hal.length; obj(1, () => put('<</Type/Catalog/Pages 2 0 R/Lang(id-ID)>>')); obj(2, () => put(`<</Type/Pages/Count ${N}/Kids[${hal.map((_, i) => 5 + i * 3 + ' 0 R').join(' ')}]>>`));
