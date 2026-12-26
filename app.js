@@ -46,19 +46,20 @@ const titik = t => E(t) + (/[.!?”]$/.test(t) ? '' : '.');
 const logBor = T => `<div class="log">${T.map((t, i) => { const w = POLA[i % POLA.length]; return `<time>${E(t[0])}</time><svg preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="${w[0]}"/><rect width="100%" height="100%" fill="url(#${w[1]})"/></svg><div><h3>${E(t[1])}</h3><p>${titik(t[2])}</p></div>`; }).join('')}</div>`;
 const LBL = { jurusan: 'Jurusan', minat: 'Minat', gaya: 'Tempat kerja', keterampilan: 'Keterampilan', komoditas: 'Komoditas' };
 
+const kurangApa = () => S.p.jur ? 'Pilih minimal satu minat' : Object.keys(S.p.minat).some(k => S.p.minat[k] === 1) ? 'Pilih jurusanmu' : 'Pilih jurusan dan minimal satu minat';
 const TANDA = { minat: 1, kom: 1, wil: 1 };
 function sunting() {
   const kel = (g, judul, isi) => `<div><div class="kelompok"><small>${judul}</small><div class="tanda" role="group" aria-label="Tandai ${judul.toLowerCase()} sebagai"><button type="button" data-act="tanda" data-g="${g}" data-id="1" aria-pressed="${TANDA[g] === 1}">Suka</button><button type="button" data-act="tanda" data-g="${g}" data-id="-1" aria-pressed="${TANDA[g] === -1}">Hindari</button></div></div>${isi}</div>`;
   const sel = (id, map, v, kos) => `<select data-prof="${id}" aria-label="${kos}"><option value="">${kos}</option>${Object.keys(map).map(k => `<option value="${k}"${v === k ? ' selected' : ''}>${E(map[k])}</option>`).join('')}</select>`;
   const chips = (grup, ids, nama) => `<div class="kisi">${ids.map(k => { const v = S.p[grup][k] || 0; return `<button type="button" class="chip" data-act="chip" data-g="${grup}" data-id="${E(k)}" data-v="${v}" aria-label="${E(nama(k))}: ${v === 1 ? 'dipilih' : v === -1 ? 'dihindari' : 'netral'}">${E(nama(k))}</button>`; }).join('')}</div>`;
   const bob = Object.keys(LBL).map(k => { const v = S.p.bobot[k] ?? 1; return `<div class="bobot" role="group" aria-label="${LBL[k]}"><span>${LBL[k]}</span>${['Rendah', 'Sedang', 'Tinggi'].map((t, i) => `<button type="button" data-act="bobot" data-g="${k}" data-id="${i}" aria-pressed="${v === i}">${t}</button>`).join('')}</div>`; }).join('');
-  const ok = S.ada && GP.cukup(S.p), atas = ok ? GP.skor(S.p)[0] : null;
+  const ok = S.ada && GP.cukup(S.p), atas = ok ? GP.skor(S.p)[0] : null, kurang = kurangApa();
   return `<div class="sunting"><p class="kecil" style="font-size:15px">Hasil diperbarui otomatis setiap kali kamu mengubah pilihan. Tidak perlu memuat ulang halaman.</p><div class="dua">${sel('jur', GP.JUR, S.p.jur, 'Pilih jurusan')}${sel('level', GP.LEVEL, S.p.level, 'Pilih tingkat')}${sel('gaya', GP.GAYA, S.p.gaya, 'Tempat kerja: bebas')}</div>
   <div><small>Tingkat kepentingan</small>${bob}</div>
   <p class="kecil" style="font-size:15px">Ketuk untuk memilih, ketuk lagi untuk membatalkan. Untuk menandai yang tidak kamu mau, pilih <b>Hindari</b> dulu.</p>
   ${kel('minat', 'Minat', chips('minat', Object.keys(GP.MINAT), k => GP.MINAT[k]))}${kel('kom', 'Komoditas', chips('kom', GP.KOM.filter(k => k !== 'Lintas komoditas'), k => k))}${kel('wil', 'Wilayah', chips('wil', GP.WIL, k => k))}
   <details${S.bukaSkill ? ' open' : ''} id="dskill"><summary>Keterampilan (${Object.keys(S.p.skill).filter(k => S.p.skill[k]).length} dipilih)</summary>${chips('skill', Object.keys(GP.SKILL), k => GP.SKILL[k])}</details>
-  <div class="kini">${atas ? `<p role="status"><small>Paling cocok sekarang</small><b>${E(atas.r.n)}, ${atas.v}%</b></p><button type="button" class="btn" data-act="lihat">Lihat hasil</button>` : '<p role="status"><b>Pilih jurusan dan minimal satu minat</b><small>Hasil langsung muncul setelah itu.</small></p>'}</div></div>`;
+  <div class="kini">${atas ? `<p role="status"><small>Paling cocok sekarang</small><b>${E(atas.r.n)}, ${atas.v}%</b></p><button type="button" class="btn" data-act="lihat">Lihat hasil</button>` : `<p role="status"><b>${kurang}</b><small>Hasil langsung muncul setelah itu.</small></p>`}</div></div>`;
 }
 
 /* ---------- halaman karier ---------- */
@@ -80,7 +81,7 @@ function pasangIsi(o, html) {
   baru.querySelectorAll('select').forEach(b => { const a = lama.querySelector(`[data-prof="${b.dataset.prof}"]`); if (a && a.value !== b.value) a.value = b.value; });
   lama.querySelector('summary').textContent = baru.querySelector('summary').textContent; lama.querySelector('.kini').innerHTML = baru.querySelector('.kini').innerHTML;
   while (lama.previousSibling) lama.previousSibling.remove(); while (baru.previousSibling) lama.parentNode.insertBefore(baru.parentNode.firstChild, lama);
-  const r = o.querySelector('.ringkas'); while (r.nextSibling) r.nextSibling.remove(); t.content.querySelector('.ringkas').remove(); o.append(t.content);
+  const r = o.querySelector('.ringkas'), rb = t.content.querySelector('.ringkas'); while (r.nextSibling) r.nextSibling.remove(); while (rb.previousSibling) rb.previousSibling.remove(); rb.remove(); o.append(t.content);
   const geser = lama.getBoundingClientRect().top - y; if (geser) scrollBy({ top: geser, behavior: 'instant' });
 }
 function gambar() {
@@ -88,12 +89,12 @@ function gambar() {
   const ai = S.mode === 'ai' && S.ai, cukup = S.ada && GP.cukup(S.p);
   if (ai && S.ai.tunggu) return gambarTunggu(o);
   const M = ai && S.ai.v ? vmAI() : null;
-  const kepala = `<div class="ringkas"><div class="isi">${M ? `<small>Yang Claude tangkap dari ceritamu</small><p>${E(M.v.baca)}</p>` : S.ada ? `<small>Profil yang terbaca</small><p>${E(GP.ringkas(S.p))}</p>` : '<h2>Pilih minatmu</h2><p>Isi yang kamu tahu saja. Rekomendasi muncul begitu cukup.</p>'}
+  const kepala = `<h1 class="sr">Hasil pemetaan karier</h1><div class="ringkas"><div class="isi">${M ? `<small>Yang Claude tangkap dari ceritamu</small><p>${E(M.v.baca)}</p>` : S.ada ? `<small>Profil yang terbaca</small><p>${E(GP.ringkas(S.p))}</p>${cukup ? '' : `<p class="awas">Infonya belum cukup untuk rekomendasi. ${kurangApa()}${S.edit ? ' di bawah ini' : ' lewat tombol Atur sendiri'}.</p>`}` : '<h2>Pilih minatmu</h2><p>Isi yang kamu tahu saja. Rekomendasi muncul begitu cukup.</p>'}
     ${S.ai && S.ai.salah ? `<p class="awas" role="alert">${E(S.ai.salah)} Ini hasil dari perangkatmu dulu.</p>` : ''}
     <div class="baris" style="margin-top:12px"><button type="button" class="btn alt" data-act="edit" aria-expanded="${S.edit}">${S.edit ? 'Tutup pengaturan' : 'Atur sendiri'}</button>${!M && sample && S.ada ? '<button type="button" class="btn" data-act="tulisai">Tulis ulang dengan Claude</button>' : ''}${M || cukup ? '<button type="button" class="btn" data-act="unduh">Unduh hasil</button>' : ''}${!M && S.ai && S.ai.v ? '<button type="button" class="btn teks" data-act="keai">Kembali ke hasil sebelumnya</button>' : ''}</div>${S.edit ? sunting() : ''}</div></div>`;
   if (!M && !cukup && !GP.ROLES.some(r => r.id === S.sel)) {
     const g = {}; GP.ROLES.forEach(r => (g[r.b] = g[r.b] || []).push(r));
-    pasangIsi(o, kepala + `<div class="isi blok katalog">${S.ada ? '<p>Infonya belum cukup untuk rekomendasi. Tambahkan jurusan dan minimal satu minat, atau jelajahi jalurnya dulu.</p>' : ''}<h2>${GP.ROLES.length} jalur untuk dijelajahi</h2>${Object.keys(g).map(b => `<h3>${E(b)}</h3><div class="kisi">${g[b].map(r => `<button type="button" class="chip" data-act="jalur" data-id="${r.id}">${E(r.n)}</button>`).join('')}</div>`).join('')}</div>`);
+    pasangIsi(o, kepala + `<div class="isi blok katalog"><h2>${GP.ROLES.length} jalur untuk dijelajahi</h2>${Object.keys(g).map(b => `<h3>${E(b)}</h3><div class="kisi">${g[b].map(r => `<button type="button" class="chip" data-act="jalur" data-id="${r.id}">${E(r.n)}</button>`).join('')}</div>`).join('')}</div>`);
     if (fk && !a.isConnected) o.querySelector(fk)?.focus({ preventScroll: true }); return;
   }
   let urut, h, skor = [];
@@ -110,7 +111,8 @@ function gambar() {
   const bLog = `<div class="gudang"><div class="isi blok" id="k-log"><h2>${(M ? {} : { mhs: 'Mulai dari semester ini', muda: 'Lanjut dari pengalamanmu', senior: 'Langkah berikutnya, bukan dari nol' })[S.p.level] || 'Dari sekarang ke depan'}</h2>${logBor(h.tahap)}${h.sert.length ? `<div><h3>Sertifikat dan organisasi</h3><ul class="butir">${h.sert.map(s => `<li>${E(s)}</li>`).join('')}</ul></div>` : ''}<p class="kecil">Waktunya perkiraan. Kecepatan tiap orang dan perusahaan berbeda.</p></div></div>`;
   const bRute = h.rute.length ? `<div class="isi blok" id="k-rute"><h2>${S.p.pindah ? 'Pintu pindah terdekat' : 'Kalau nanti berubah pikiran'}</h2><div class="rute">${h.rute.map(id => skor.find(z => z.r.id === id)).filter(Boolean).sort((p, q) => q.v - p.v).map(s => { const r = GP.ROLES.find(z => z.id === S.sel), sama = s.r.must.concat(s.r.nice).filter(k => r.must.concat(r.nice).includes(k)), tambah = s.r.must.filter(k => !sama.includes(k) && !GP.punya(s.r, k, S.p.skill)); return `<button type="button" data-act="pilih" data-id="${s.r.id}"><h3>${E(s.r.n)}</h3>${cukup ? `<span class="kecil">Cocok ${s.v}% dengan profilmu</span>` : ''}<span>${tambah.length ? 'Tambah ' + E(tambah.map(k => GP.SKILL[k]).join(', ')) + '.' : 'Keterampilan intinya sudah terpenuhi.'}</span></button>`; }).join('')}</div></div>` : '';
   if (S.hal * 6 >= h.pt.length) S.hal = 0;
-  const bPT = h.pt.length ? `<div class="${h.rute.length ? 'gudang' : ''}"><div class="isi blok" id="k-pt"><h2>Contoh perusahaan untuk mulai</h2><p>Posisi awal yang dicari: ${E(h.awal)}. Perusahaan swasta didahulukan.</p>${WASPADA(`<b style="display:block;font-size:16px">Cek izin perusahaan di MinerbaOne</b>Status izin di sini dari data Juli 2026 dan bisa sudah berubah. Sebelum melamar ke perusahaan mineral atau batubara, cari namanya di <a href="${MINERBA}" target="_blank" rel="noopener">MinerbaOne Kementerian ESDM</a>. Ini contoh untuk diriset, bukan daftar lowongan.`)}<div>${h.pt.slice(S.hal * 6, S.hal * 6 + 6).map(t => { const w = t.why.join(', '); return kartuPT(t.c, w.charAt(0).toUpperCase() + w.slice(1)); }).join('')}</div>${h.pt.length > 6 ? '<button type="button" class="btn alt" data-act="ptlain">Contoh lain</button>' : ''}</div></div>` : '';
+  const luar = h.luar ? `<p>${E(h.luar).replace('sscasn.bkn.go.id', '<a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a>')}</p>` : '';
+  const bPT = !h.pt.length && luar ? `<div class="${h.rute.length ? 'gudang' : ''}"><div class="isi blok" id="k-pt"><h2>Tempat yang bisa dituju</h2><p>Posisi awal yang dicari: ${E(h.awal)}.</p>${luar}</div></div>` : h.pt.length ? `<div class="${h.rute.length ? 'gudang' : ''}"><div class="isi blok" id="k-pt"><h2>Contoh perusahaan untuk mulai</h2><p>Posisi awal yang dicari: ${E(h.awal)}. Perusahaan swasta didahulukan.</p>${luar}${WASPADA(`<b style="display:block;font-size:16px">Cek izin perusahaan di MinerbaOne</b>Status izin di sini dari data Juli 2026 dan bisa sudah berubah. Sebelum melamar ke perusahaan mineral atau batubara, cari namanya di <a href="${MINERBA}" target="_blank" rel="noopener">MinerbaOne Kementerian ESDM</a>. Ini contoh untuk diriset, bukan daftar lowongan. Hati-hati loker palsu: rekrutmen resmi tidak memungut biaya.`)}<div>${h.pt.slice(S.hal * 6, S.hal * 6 + 6).map(t => { const w = t.why.join(', '); return kartuPT(t.c, w.charAt(0).toUpperCase() + w.slice(1)); }).join('')}</div>${h.pt.length > 6 ? '<button type="button" class="btn alt" data-act="ptlain">Contoh lain</button>' : ''}</div></div>` : '';
   pasangIsi(o, kepala + bRank + bObrol + bDetail + (S.p.pindah && bRute ? bRute + bLog : bLog + bRute) + bPT + `<div class="isi blok"><div class="baris"><button type="button" class="btn" data-act="unduh">Unduh PDF atau gambar</button><button type="button" class="btn alt" data-act="salin">Salin teks</button><button type="button" class="btn alt" data-act="ulang">Mulai dari awal</button></div><p class="kecil">GeoPath masih versi beta. Ada hasil yang keliru? <a href="https://www.instagram.com/bapetatraining/" target="_blank" rel="noopener">Beri masukan lewat Instagram BAPETA Training</a>.</p></div>`);
   if (diObrol) { const t = $('#obrol'); t?.focus({ preventScroll: true }); t?.setSelectionRange(t.value.length, t.value.length); } else if (fk && !a.isConnected) o.querySelector(fk)?.focus({ preventScroll: true });
 }
@@ -152,7 +154,7 @@ async function tulisAI() {
     const h = await sample(`${aturan()}\n\n${cerita()}\n\nBalas HANYA JSON dengan bentuk: ${BENTUK}`, { signal: pt.signal, cache: false, onText: ({ text }) => { if (S.ai && S.ai.tunggu) { S.ai.n = text.length; const b = $('#bor'); if (b) b.style.height = majuBor() + '%'; } } });
     if (pt !== putus) return; S.ai = { v: rapikan(urai(h.text)) }; S.sel = '';
   } catch (e) { if (pt !== putus || pt.signal.aborted) return; S.mode = 'cepat'; S.ai = { salah: galat(e), v: lama || undefined }; S.sel = ''; }
-  catat(); if (location.hash === '#karier') gambar(); else toast('Hasil Claude sudah siap di tab Karier');
+  catat(); if (location.hash.startsWith('#karier')) gambar(); else toast('Hasil Claude sudah siap di tab Karier');
 }
 
 /* ---------- kotak obrol ---------- */
@@ -171,12 +173,26 @@ async function kirim(q) {
     if (!n.length) t.a = 'Belum ada yang bisa dihitung dari situ. Coba sebut minat, komoditas, wilayah, keterampilan, atau tempat kerja.' + (sample ? ' Untuk pertanyaan bebas, pakai “Tulis ulang dengan Claude”.' : '');
     else { S.sel = ''; t.a = `Dicatat: ${n.join(', ')}. ` + (kini.join() === dulu.join() ? 'Tiga teratasnya tetap sama, tapi skornya bergeser.' : `Sekarang yang teratas ${GP._gab(kini)}.`); }
   }
-  catat(); if (location.hash === '#karier') { gambar(); $('#k-obrol')?.scrollIntoView({ block: 'start' }); }
+  catat(); if (location.hash.startsWith('#karier')) { gambar(); $('#k-obrol')?.scrollIntoView({ block: 'start' }); }
+}
+
+/* ---------- titip label profil di alamat ---------- */
+/* Dipakai saat pindah dari peramban Instagram dkk. ke Safari / Chrome. Isinya hanya pilihan (bukan cerita atau CV), dan bagian setelah # tidak dikirim ke server. */
+const BEKAL = { jur: GP.JUR, level: GP.LEVEL, gaya: GP.GAYA }, KEL = { minat: GP.MINAT, kom: Object.fromEntries(GP.KOM.map(k => [k, 1])), wil: Object.fromEntries(GP.WIL.map(k => [k, 1])), skill: GP.SKILL };
+function titip() { const p = { s: S.sel }; Object.keys(BEKAL).forEach(k => { if (S.p[k]) p[k] = S.p[k]; }); Object.keys(KEL).forEach(g => { if (Object.keys(S.p[g]).length) p[g] = S.p[g]; }); if (Object.keys(S.p.bobot).length) p.bobot = S.p.bobot; history.replaceState(null, '', '#karier/' + encodeURIComponent(JSON.stringify(p))); }
+function ambilTitipan() {
+  const m = /^#karier\/(.+)$/.exec(location.hash); if (!m) return;
+  try {
+    const d = JSON.parse(decodeURIComponent(m[1])), p = GP.kosong(); Object.keys(BEKAL).forEach(k => { if (BEKAL[k].hasOwnProperty(d[k])) p[k] = d[k]; });
+    Object.keys(KEL).forEach(g => Object.keys(d[g] || {}).forEach(k => { if (KEL[g].hasOwnProperty(k)) p[g][k] = d[g][k] === -1 ? -1 : 1; })); Object.keys(LBL).forEach(k => { const v = (d.bobot || {})[k]; if (v === 0 || v === 1 || v === 2) p.bobot[k] = v; });
+    S.p = p; S.ada = true; S.mode = 'cepat'; S.ai = null; S.sel = GP.ROLES.some(r => r.id === d.s) ? d.s : ''; catat();
+  } catch (e) {}
+  history.replaceState(null, '', '#karier');
 }
 
 /* ---------- navigasi ---------- */
 const VIEW = { mulai() {}, karier: gambar };
-function rute() { const v = VIEW[location.hash.slice(1)] ? location.hash.slice(1) : 'mulai'; $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); $$('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); VIEW[v](); }
+function rute() { const hs = location.hash.slice(1).split('/')[0], v = VIEW[hs] ? hs : 'mulai'; $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); $$('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); VIEW[v](); }
 function ke(v) { if (location.hash === '#' + v) rute(); else location.hash = v; scrollTo(0, 0); }
 
 /* ---------- baca CV ---------- */
@@ -218,21 +234,23 @@ function hasilKini() {
   const s = GP.skor(S.p), x = s.find(z => z.r.id === S.sel) || s[0], t = s.slice(0, 5); if (!t.includes(x)) t.push(x);
   return { h: GP.tulis(x, S.p, s, PT), baca: GP.ringkas(S.p), urut: t.map(z => ({ n: z.r.n, v: z.v })) };
 }
+/* peramban bawaan Instagram, TikTok, dll. sering memblokir unduhan */
+const DALAM = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|LinkedInApp|\bLine\//i.test(navigator.userAgent);
 let berkas = null, urlLihat = '';
 async function bukaUnduh() {
-  const d = $('#dunduh'), g = $('#dgambar'), st = $('#dstatus'), tb = $$('[data-act=berkas]'); berkas = null; g.hidden = true; tb.forEach(b => b.disabled = true); st.textContent = 'Menyiapkan berkas…'; d.showModal();
+  const d = $('#dunduh'), g = $('#dgambar'), st = $('#dstatus'), tb = $$('[data-act=berkas]'); berkas = null; g.hidden = true; tb.forEach(b => b.disabled = true); st.textContent = 'Menyiapkan berkas…'; $('#dalam').hidden = !DALAM; if (DALAM) titip(); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   try {
     const { h, baca, urut } = hasilKini(), web = /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname);
-    const k = await GP.buatUnduhan({ n: h.n, v: h.v, d: h.d, baca, urut, kenapa: h.kenapa, punya: h.punya, kejar: h.kejar, berat: h.berat, tahap: h.tahap, sert: h.sert, awal: h.awal, tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }), situs: web ? (location.host + location.pathname).replace(/\/$/, '') : '',
-      pt: h.pt.slice(S.hal * 6, S.hal * 6 + 6).map(({ c }) => ({ n: c.n, info: GP.TIPE[c.t] + (c.b ? ', grup besar' : ', swasta') + '. ' + c.k.join(', ') + '. ' + (c.l || c.r.join(', ')), tautan: c.u ? (c.c ? 'Buka halaman karier' : 'Buka sumber') : 'Cari lowongannya', url: c.u || cariPT(c) })) });
+    const k = await GP.buatUnduhan({ n: h.n, v: h.v, d: h.d, luar: h.luar || '', baca, urut, kenapa: h.kenapa, punya: h.punya, kejar: h.kejar, berat: h.berat, tahap: h.tahap, sert: h.sert, awal: h.awal, tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }), situs: web ? (location.host + location.pathname).replace(/\/$/, '') : '',
+      pt: h.pt.slice(S.hal * 6, S.hal * 6 + 6).map(({ c }) => ({ n: c.n, info: GP.TIPE[c.t] + (c.b ? ', grup besar' : ', swasta') + '. ' + [c.k.filter(k => k !== GP.TIPE[c.t]).join(', '), c.l || c.r.join(', ')].filter(Boolean).join('. '), tautan: c.u ? (c.c ? 'Buka halaman karier' : 'Buka sumber') : 'Cari lowongannya', url: c.u || cariPT(c) })) });
     berkas = k; URL.revokeObjectURL(urlLihat); g.src = urlLihat = URL.createObjectURL(k.jpg); g.hidden = false; tb.forEach(b => b.disabled = false); st.textContent = 'Pilih format. Di iPhone, lanjut pilih Simpan Gambar atau Simpan ke File.';
   } catch (e) { st.textContent = 'Berkas gagal dibuat di perangkat ini. Coba tutup beberapa tab, lalu ulangi.'; }
 }
 
 /* ---------- interaksi ---------- */
-const ubah = () => { S.ada = true; S.sel = ''; S.hal = 0; if (S.mode === 'ai') S.mode = 'cepat'; S.bukaSkill = !!$('#dskill')?.open; catat(); gambar(); };
+const ubah = () => { S.ada = true; S.p.cv = false; S.sel = ''; S.hal = 0; if (S.mode === 'ai') S.mode = 'cepat'; S.bukaSkill = !!$('#dskill')?.open; catat(); gambar(); };
 const AKSI = {
-  unduh: bukaUnduh, tutup() { $('#dunduh').close(); },
+  unduh: bukaUnduh, tutup() { if (DALAM) history.replaceState(null, '', '#karier'); const d = $('#dunduh'); if (d.close) d.close(); else d.removeAttribute('open'); },
   async berkas(b) { if (!berkas) return; const t = b.dataset.id; try { const m = await GP.simpanBerkas(berkas[t], berkas.nama + '.' + t); if (m) toast(m); } catch (e) { $('#dstatus').textContent = 'Browser ini menolak unduhan. Tekan lama gambar di bawah untuk menyimpannya, atau buka lewat Safari / Chrome.'; } },
   lokal: mulai, tulisai: tulisAI, batal() { putus?.abort(); S.mode = 'cepat'; S.ai = null; S.edit = !GP.cukup(S.p); catat(); gambar(); },
   keai() { S.mode = 'ai'; S.sel = ''; S.edit = false; catat(); gambar(); },
@@ -262,10 +280,10 @@ const F = $('#form'); ['dragover', 'dragleave', 'drop'].forEach(n => F.addEventL
 addEventListener('hashchange', rute);
 
 /* ---------- jalankan ---------- */
-acakContoh(); muat();
+acakContoh(); muat(); ambilTitipan();
 const pasang = d => { if (d && d.S) { Object.assign(S, d.S); $('#teks').value = S.teks || ''; } S.p = Object.assign(GP.kosong(), S.p); if (S.ai && S.ai.tunggu) { S.ai = null; S.mode = 'cepat'; } S.obrol = S.obrol.filter(t => t.a); rute(); };
 self.claude?.hot?.snapshot?.(() => ({ S }));
 if (self.claude?.hot?.ready) self.claude.hot.ready(pasang); else pasang();
-fetch('data/companies.json?v=8b2aba7a').then(r => { if (!r.ok) throw 0; return r.json(); }).then(c => { PT = c; if (!(S.ai && S.ai.tunggu)) rute(); }).catch(() => {});
+fetch('data/companies.json?v=9c405d77').then(r => { if (!r.ok) throw 0; return r.json(); }).then(c => { PT = c; if (!(S.ai && S.ai.tunggu)) rute(); }).catch(() => {});
 self.claude?.use?.('sample')?.then(s => { if (!s) return; sample = s; $('#ketcari').innerHTML = 'Hasilnya ditulis Claude dari teks yang sudah disensor, memakai kuota akunmu. <button type="button" class="btn teks" data-act="lokal" style="padding:0;min-height:32px;font-size:inherit">Proses di perangkat saja</button>'; if (location.hash === '#karier' && !(S.ai && S.ai.tunggu)) gambar(); }).catch(() => {});
 }

@@ -24,7 +24,7 @@ GP.tulis = function (x, p, semua, list) {
   } else if (mi.length) kenapa.push('Minatmu di ' + G(mi.map(function (k) { return kc(GP.MINAT[k]); })) + ' cuma tersentuh sedikit di jalur ini.');
   /* 2. jurusan */
   if (p.jur) {
-    var j = r.jur[p.jur] == null ? .1 : r.jur[p.jur], top = Object.keys(r.jur).sort(function (a, b) { return r.jur[b] - r.jur[a]; })[0], nj = GP.JUR[p.jur];
+    var j = r.jur[p.jur] == null ? .1 : r.jur[p.jur], top = Object.keys(r.jur).sort(function (a, b) { return r.jur[b] - r.jur[a]; })[0], nj = p.jur === 'lain' ? 'Jurusanmu' : GP.JUR[p.jur];
     kenapa.push(j >= .9 ? 'Latar ' + nj + ' adalah jalur masuk utamanya.' : j >= .5 ? nj + ' diterima, tapi kamu bersaing dengan lulusan ' + GP.JUR[top] + '. Menangkan lewat ' + (x.ada.length ? GP.SKILL[x.ada[0]] : GP.SKILL[r.must[0]]) + '.' : nj + ' bukan jalur masuk yang biasa. Kamu butuh bukti kerja nyata, karena ijazah saja tidak cukup.');
   }
   /* 3. bekal dan tempat kerja */
@@ -40,14 +40,14 @@ GP.tulis = function (x, p, semua, list) {
   if (/Python|Excel|GitHub|drone|NDVI|Sentinel|Kuz-Ram|terbuka|naskah/.test(r.porto)) alat = '';
   var kasus = r.id !== 'migas' && (ko.length || wi.length) ? ' Ambil ' + (ko.length ? ko[0].toLowerCase() : 'studi kasus') + (wi.length ? ' di ' + wi[0] : '') + (ko.length ? ' sebagai studi kasusnya' : '') + '.' : '';
   var bukti = r.porto + kasus + (alat ? ' Kerjakan dengan ' + GP.SKILL[alat] + ', kamu sudah bisa.' : '');
-  var J = r.jalur, kj = x.kurang[0] ? GP.SKILL[x.kurang[0]] : GP.SKILL[r.must[0]], tp = kc(GP.TIPE[r.c[0]]), T;
+  var J = r.jalur, kj = x.kurang[0] ? GP.SKILL[x.kurang[0]] : GP.SKILL[r.must[0]], tp = r.tp || kc(GP.TIPE[r.c[0]]), T;
   if (lvl === 'mhs') T = [['Semester ini', 'Bikin satu bukti', bukti], ['KP / TA', 'Pilih tempat yang searah', 'Incar ' + tp + (wi.length ? ' di ' + wi[0] : '') + ', dan ambil topik yang memaksamu memakai ' + kj + '.'], ['0–2 th', J[0][0], J[0][1] + '.'], ['2–5 th', J[1][0], J[1][1] + '.'], ['5+ th', J[2][0], J[2][1] + '.']];
   else if (lvl === 'muda') T = [['1–3 bulan', 'Ubah pengalamanmu jadi bukti', bukti], ['Tahun ini', p.pindah ? 'Pindah dari dalam dulu' : J[0][0] + ' atau ' + J[1][0], p.pindah ? 'Minta tugas yang menyentuh ' + kj + ' di tempat sekarang. Kalau buntu, lamar ' + J[0][0] + '.' : 'Lamar di level yang sesuai. Pengalamanmu tidak perlu mulai dari nol.'], ['2–4 th', J[1][0], J[1][1] + '.'], ['5+ th', J[2][0], J[2][1] + '.'], ['10+ th', J[3][0], J[3][1] + '.']];
   else if (lvl === 'senior') T = [['1–3 bulan', 'Rapikan rekam jejak', 'Tulis 3 keputusan teknis yang pernah kamu ambil beserta dampaknya, lalu tutup celah ' + kj + '.'], ['Tahun ini', J[1][0], J[1][1] + '.'], ['3–5 th', J[2][0], J[2][1] + '.'], ['8+ th', J[3][0], J[3][1] + '.']];
   else T = [['1–3 bulan', 'Bikin satu bukti', bukti], ['0–2 th', J[0][0], J[0][1] + '.'], ['2–5 th', J[1][0], J[1][1] + '.'], ['5–10 th', J[2][0], J[2][1] + '.'], ['10+ th', J[3][0], J[3][1] + '.']];
   var sert = (GP.SERT[r.b] || []).map(function (s) { return lvl === 'mhs' && /POP|KTPA|Ahli K3|17025/.test(s) ? s + '. Belum perlu sekarang' : s; });
   return { n: r.n, v: x.v, d: r.d, kenapa: kenapa, part: x.part, kena: x.kena, punya: x.ada.map(function (s) { return GP.SKILL[s]; }), kejar: x.kurang.map(function (s) { return { apa: GP.SKILL[s], cara: GP.CARA[s] || '' }; }), berat: r.berat, tahap: T, sert: sert, awal: (lvl === 'senior' ? J[1] : J[0])[0],
-    pt: list ? GP.target(r, p, list).list : [], rute: r.pindah, info: 'Sekitar ' + Math.round(r.f * 100) + '% kerja lapangan.' };
+    luar: r.luar || '', pt: list && !r.tanpaPT ? GP.target(r, p, list).list : [], rute: r.pindah, info: 'Sekitar ' + Math.round(r.f * 100) + '% kerja lapangan.' };
 };
 
 /* tambah atau koreksi profil dengan kalimat bebas; ucapan terbaru yang menang */

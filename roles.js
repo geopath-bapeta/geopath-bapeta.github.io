@@ -14,7 +14,7 @@ GP.GAYA = { lapangan:'Lapangan', campur:'Campuran', kantor:'Kantor / studio' };
 GP.MINAT = {
   eksplorasi:'Eksplorasi', pemodelan:'Pemodelan 3D', data:'Data & coding', peta:'Peta & GIS', air:'Air & hidrogeologi', geotek:'Geoteknik',
   operasi:'Operasi tambang', lingkungan:'Lingkungan & reklamasi', keselamatan:'Keselamatan kerja', energi:'Panas bumi', lab:'Lab & pengolahan',
-  bisnis:'Bisnis & ekonomi', regulasi:'Izin & regulasi', riset:'Riset & edukasi', migas:'Migas', wisata:'Geowisata & geopark'
+  bisnis:'Bisnis & ekonomi', regulasi:'Izin & regulasi', riset:'Riset & edukasi', migas:'Migas', wisata:'Geowisata & geopark', bencana:'Kebencanaan & gunung api'
 };
 GP.KOM = ['Batubara','Nikel','Emas','Tembaga','Bauksit','Timah','Besi','Mangan','Timbal-seng','Batuan & industri','Panas bumi','Migas','Lintas komoditas'];
 GP.WIL = ['Sumatra','Jawa','Kalimantan','Sulawesi','Maluku','Nusa Tenggara','Papua'];
@@ -63,7 +63,7 @@ GP.ROLES = [
  cari:['geophysicist','geofisika','geophysical engineer'],jalur:[['Field Geophysicist','Akuisisi bersih dan QC data di lapangan'],['Geophysicist','Pengolahan, inversi, interpretasi terpadu'],['Senior Geophysicist','Desain survei dan integrasi dengan geologi'],['Chief Geophysicist','Arah teknis eksplorasi bawah permukaan']],
  porto:'Inversikan satu dataset geolistrik terbuka, lalu jelaskan interpretasinya dengan bahasa awam.',berat:'Akuisisi berat secara fisik, dan perusahaan jasa sering bekerja per proyek.',pindah:['geoth','hydro','database']},
 {id:'gis',n:'GIS & Remote Sensing Specialist',b:'Data',d:'Mengolah peta, citra, dan data spasial untuk eksplorasi, izin, lingkungan, dan pembebasan lahan.',
- jur:{geodesi:1,geografi:1,geologi:.8,lingkungan:.7,geofisika:.6,tambang:.55},i:{peta:1,data:.65,lingkungan:.35,regulasi:.3},f:.2,k:['*'],
+ jur:{geodesi:1,geografi:1,geologi:.8,lingkungan:.7,geofisika:.6,tambang:.55},i:{peta:1,data:.65,bencana:.4,lingkungan:.35,regulasi:.3},f:.2,k:['*'],
  c:['consultant','environment','owner','exploration'],must:['arcgis','qgis','remote'],nice:['python','drone','sql','autocad'],
  cari:['gis specialist','gis analyst','remote sensing'],jalur:[['GIS Officer','Peta standar, geodatabase, tata letak bersih'],['GIS Specialist','Analisis spasial dan otomasi'],['GIS Lead','Sistem data spasial perusahaan'],['Geospatial Manager','Tim dan investasi geospasial']],
  porto:'Petakan perubahan tutupan lahan di satu area tambang memakai Sentinel-2 gratis, 3 tahun ke belakang.',berat:'Sering dianggap tukang peta. Kamu perlu menunjukkan nilai analisis, bukan cuma layout.',pindah:['database','survey','amdal']},
@@ -88,7 +88,7 @@ GP.ROLES = [
  cari:['mine surveyor','surveyor tambang'],jalur:[['Surveyor','Pengukuran akurat dan hitung volume'],['Senior Surveyor','Rekonsiliasi volume dan kontrol batas izin'],['Survey Supervisor','Tim dan alat satu site'],['Chief Surveyor / Technical Services','Fungsi survei perusahaan']],
  porto:'Olah foto drone jadi DEM dan hitung volume stockpile beserta estimasi galatnya.',berat:'Banyak jalan di bawah matahari dan angkamu jadi dasar pembayaran kontraktor.',pindah:['gis','mineplan','prodeng']},
 {id:'geotech',n:'Geotechnical Engineer',b:'Geoteknik & air',d:'Menjaga lereng, timbunan, dan fondasi tetap stabil lewat pengujian, pemantauan, dan analisis.',
- jur:{geologi:.95,tambang:.95,geofisika:.4,lain:.35},i:{geotek:1,data:.35,operasi:.45,air:.3},f:.55,k:['*'],
+ jur:{geologi:.95,tambang:.95,geofisika:.4,lain:.35},i:{geotek:1,bencana:.5,data:.35,operasi:.45,air:.3},f:.55,k:['*'],
  c:['owner','contractor','consultant'],must:['slide','corelog','excel'],nice:['autocad','python','mapping','modflow','minescape'],
  cari:['geotechnical engineer','geotech engineer'],jalur:[['Geotechnical Officer','Pemantauan lereng dan log geoteknik'],['Geotechnical Engineer','Analisis kestabilan dan rekomendasi desain'],['Senior Geotechnical Engineer','Manajemen risiko lereng dan air'],['Principal Geotechnical','Penasihat teknis lintas tambang']],
  porto:'Analisis kestabilan satu lereng dengan tiga skenario muka air tanah dan tunjukkan perubahan FK.',berat:'Keputusanmu menyangkut nyawa. Kamu harus berani menghentikan area.',pindah:['hydro','geohaz','mineplan']},
@@ -98,12 +98,12 @@ GP.ROLES = [
  cari:['hydrogeologist','hidrogeologi','groundwater'],jalur:[['Junior Hydrogeologist','Uji pompa, muka air, kualitas air'],['Hydrogeologist','Model konseptual dan numerik'],['Senior Hydrogeologist','Strategi dewatering dan kajian dampak'],['Principal Hydrogeologist','Rujukan teknis dan pengembangan klien']],
  porto:'Bangun model konseptual akuifer satu kota dari data sumur publik, lengkap dengan peta muka air.',berat:'Lowongannya tidak sebanyak geologi eksplorasi. Banyak lewat konsultan dan proyek.',pindah:['minewater','amdal','geotech']},
 {id:'minewater',n:'Mine Water & Dewatering Engineer',b:'Geoteknik & air',d:'Mengatur air hujan, sump, pompa, dan kolam pengendap supaya pit kering dan air keluar aman.',
- jur:{lingkungan:.95,tambang:.9,geologi:.65},i:{air:.95,operasi:.55,lingkungan:.6,data:.35},f:.6,k:['Batubara','Nikel','Emas','Tembaga','Lintas komoditas'],
+ jur:{lingkungan:.95,tambang:.9,geologi:.65},i:{air:.95,operasi:.7,lingkungan:.6,data:.35},f:.6,k:['Batubara','Nikel','Emas','Tembaga','Lintas komoditas'],
  c:['owner','contractor','consultant'],must:['kualitas','excel','autocad'],nice:['modflow','python','smkp','arcgis'],
  cari:['dewatering engineer','hydrology engineer','mine water'],jalur:[['Mine Water Officer','Neraca air dan pemantauan pompa'],['Mine Water Engineer','Desain sump, drainase, kolam pengendap'],['Senior Mine Water Engineer','Sistem air tambang terpadu'],['Technical / Environmental Manager','Teknis dan kepatuhan air']],
  porto:'Hitung debit limpasan satu catchment dan ukuran kolam pengendap dengan data hujan BMKG.',berat:'Musim hujan berarti siaga 24 jam.',pindah:['hydro','enveng','geotech']},
 {id:'enveng',n:'Mine Environmental Engineer',b:'Lingkungan & keberlanjutan',d:'Menjaga tambang patuh: air, udara, limbah B3, pelaporan, dan pengelolaan harian di site.',
- jur:{lingkungan:1,geologi:.4,tambang:.45,k3:.45,lain:.3},i:{lingkungan:1,air:.5,regulasi:.5,lab:.3},f:.55,k:['*'],
+ jur:{lingkungan:1,geologi:.4,tambang:.45,k3:.45,lain:.3},i:{lingkungan:1,air:.5,operasi:.45,regulasi:.5,lab:.3},f:.55,k:['*'],
  c:['owner','processing','contractor','environment'],must:['kualitas','b3','amdal'],nice:['arcgis','laporan','excel','smkp','reklamasi'],
  cari:['environmental engineer mining','environment officer tambang'],jalur:[['Environmental Officer','Sampling, logbook limbah B3, pelaporan'],['Environmental Engineer','Program air asam, emisi, PROPER'],['Environmental Superintendent','Kepatuhan satu site'],['HSE / Sustainability Manager','Strategi lingkungan perusahaan']],
  porto:'Susun contoh RKL-RPL ringkas untuk satu kegiatan, plus tabel baku mutu yang relevan.',berat:'Kamu di tengah: target produksi di satu sisi, kepatuhan di sisi lain.',pindah:['amdal','reclam','esg']},
@@ -143,10 +143,11 @@ GP.ROLES = [
  cari:['geothermal geologist','geoscientist geothermal','panas bumi'],jalur:[['Junior Geoscientist','Pemetaan alterasi, sampling manifestasi'],['Geoscientist','Model konseptual dan target sumur'],['Senior / Reservoir Geoscientist','Strategi pengembangan lapangan'],['Subsurface Manager','Seluruh aset bawah permukaan']],
  porto:'Susun model konseptual satu lapangan panas bumi dari makalah terbuka, lalu tandai yang masih tidak pasti.',berat:'Pemainnya sedikit, jadi lowongan jarang. Magang dan tugas akhir di operator sangat membantu.',pindah:['geophys','hydro','wellsite']},
 {id:'geohaz',n:'Engineering & Geohazard Geologist',b:'Geoteknik & air',d:'Menilai longsor, gempa, dan kondisi tanah untuk jalan, bendungan, dan tata ruang.',
- jur:{geologi:1,geofisika:.8,geografi:.6,lain:.35},i:{geotek:.85,riset:.6,peta:.55,regulasi:.25},f:.5,k:['Lintas komoditas','Panas bumi','*'],
+ jur:{geologi:1,geofisika:.8,geografi:.6,lain:.35},i:{geotek:.85,bencana:1,riset:.6,peta:.55,regulasi:.25},f:.5,k:['Lintas komoditas','Panas bumi','*'],
  c:['consultant','exploration','geothermal'],must:['mapping','geolistrik','slide'],nice:['arcgis','drone','laporan','remote','corelog'],
  cari:['engineering geologist','geologi teknik','geohazard'],jalur:[['Engineering Geologist','Pemetaan geologi teknik dan log bor'],['Project Engineering Geologist','Investigasi tapak dan laporan'],['Senior Engineering Geologist','Risiko geologi proyek besar'],['Ahli Geologi Teknik Utama','Penasihat proyek nasional']],
- porto:'Buat peta kerentanan longsor satu kecamatan dengan metode pembobotan, lalu cek dengan data kejadian.',berat:'Banyak lewat proyek infrastruktur dan rekrutmen instansi pemerintah yang jadwalnya tidak menentu.',pindah:['geotech','gis','riset']},
+ porto:'Buat peta kerentanan longsor satu kecamatan dengan metode pembobotan, lalu cek dengan data kejadian.',berat:'Banyak lewat proyek infrastruktur dan rekrutmen instansi pemerintah yang jadwalnya tidak menentu.',pindah:['geotech','gis','riset'],
+ luar:'Di sisi pemerintah ada PVMBG dan pusat lain di Badan Geologi, BMKG, serta BPBD daerah. Formasinya dibuka lewat seleksi resmi di sscasn.bkn.go.id.'},
 {id:'econ',n:'Mineral Economics & Business Analyst',b:'Bisnis & regulasi',d:'Menerjemahkan data tambang jadi keputusan uang: kelayakan, valuasi, pasar komoditas.',
  jur:{tambang:.95,geologi:.75,metalurgi:.5,geofisika:.45,lain:.5},i:{bisnis:1,data:.65,regulasi:.35,pemodelan:.3},f:.05,k:['*'],
  c:['owner','consultant'],must:['excel','laporan','english'],nice:['bi','python','sql','konten'],
@@ -156,12 +157,14 @@ GP.ROLES = [
  jur:{tambang:.95,lingkungan:.8,geologi:.75,geografi:.4,lain:.45},i:{regulasi:1,lingkungan:.45,bisnis:.45,peta:.3},f:.1,k:['*'],
  c:['owner','consultant','quarry'],must:['laporan','excel','amdal'],nice:['arcgis','autocad','konten'],
  cari:['permit officer tambang','mining compliance','perizinan tambang'],jalur:[['Permit Officer','Dokumen RKAB, laporan berkala'],['Compliance Specialist','Kepatuhan izin dan PNBP'],['Permit & Legal Superintendent','Hubungan pemerintah satu grup'],['External / Compliance Manager','Strategi perizinan']],
- porto:'Rangkum alur IUP dari WIUP sampai operasi produksi dalam satu diagram beserta dasar aturannya.',berat:'Aturan sering berubah, banyak menunggu, dan harus sangat teliti.',pindah:['amdal','econ','esg']},
+ porto:'Rangkum alur IUP dari WIUP sampai operasi produksi dalam satu diagram beserta dasar aturannya.',berat:'Aturan sering berubah, banyak menunggu, dan harus sangat teliti.',pindah:['amdal','econ','esg'],
+ luar:'Di sisi pemerintah ada Kementerian ESDM, termasuk inspektur tambang, dan dinas ESDM provinsi. Formasinya dibuka lewat seleksi resmi di sscasn.bkn.go.id.'},
 {id:'riset',n:'Peneliti, Dosen & Komunikator Geosains',b:'Riset & edukasi',d:'Meneliti, mengajar, atau membuat ilmu bumi mudah dipahami lewat tulisan, video, dan geowisata.',
- jur:{geologi:1,geofisika:.95,lingkungan:.85,geografi:.8,tambang:.55,metalurgi:.55,geodesi:.6,lain:.35},i:{riset:1,wisata:.5,peta:.25,lab:.35,data:.35},f:.35,k:['Lintas komoditas','*'],
+ jur:{geologi:1,geofisika:.95,lingkungan:.85,geografi:.8,tambang:.55,metalurgi:.55,geodesi:.6,lain:.35},i:{riset:1,bencana:.6,wisata:.5,peta:.25,lab:.35,data:.35},f:.35,k:['Lintas komoditas','*'],
  c:['consultant','environment','geothermal'],must:['laporan','konten','english'],nice:['python','petro','mapping','remote'],
  cari:['asisten peneliti geologi','geoscience researcher','science communicator'],jalur:[['Asisten Peneliti / Edukator','Publikasi pertama atau portofolio konten'],['Peneliti / Dosen Muda','S2 dan topik riset sendiri'],['Peneliti Madya / Dosen','S3, hibah, bimbingan'],['Profesor / Kepala Program','Arah keilmuan dan kebijakan']],
- porto:'Ubah satu bab tugas akhir jadi artikel populer 800 kata atau video 90 detik.',berat:'Biasanya perlu S2 atau S3, dan jalurnya lebih lambat secara finansial di awal.',pindah:['geohaz','gis','esg']},
+ porto:'Ubah satu bab tugas akhir jadi artikel populer 800 kata atau video 90 detik.',berat:'Biasanya perlu S2 atau S3, dan jalurnya lebih lambat secara finansial di awal.',pindah:['geohaz','gis','esg'],tanpaPT:1,tp:'laboratorium kampus, BRIN, atau Badan Geologi',
+ luar:'Jalur ini jarang lewat perusahaan. Cari kampus, BRIN, Badan Geologi, museum, dan media sains. Formasi pemerintah dibuka lewat seleksi resmi di sscasn.bkn.go.id.'},
 {id:'migas',n:'Petroleum Geoscientist',b:'Migas',d:'Mencari dan mengembangkan reservoir minyak dan gas lewat seismik, log sumur, dan model bawah permukaan.',
  jur:{geofisika:1,geologi:1,tambang:.2},i:{migas:1,pemodelan:.5,data:.5,eksplorasi:.5,energi:.3},f:.25,k:['Migas'],
  c:['energy','exploration','consultant'],must:['geofis','welllog','english'],nice:['python','petro','laporan','leapfrog'],
@@ -171,7 +174,8 @@ GP.ROLES = [
  jur:{geologi:1,geografi:.9,lingkungan:.75,geofisika:.5,lain:.6},i:{wisata:1,riset:.7,peta:.35,lingkungan:.45,bisnis:.3},f:.6,k:['Lintas komoditas','*'],
  c:['environment'],must:['konten','laporan','mapping'],nice:['drone','qgis','english'],
  cari:['geopark','geowisata','interpreter geologi'],jalur:[['Pemandu / Staf Interpretasi','Cerita geologi yang dipahami orang awam'],['Koordinator Program','Jalur wisata, pelatihan warga, konten'],['Manajer Geopark','Kemitraan, konservasi, evaluasi'],['Konsultan Geopark','Pengajuan dan revalidasi geopark']],
- porto:'Rancang satu jalur geowisata 3 jam di daerahmu, lengkap dengan peta dan naskah pemandu.',berat:'Posisi tetapnya masih jarang. Banyak yang memulai lewat komunitas, pemda, atau usaha sendiri.',pindah:['riset','gis','amdal']}
+ porto:'Rancang satu jalur geowisata 3 jam di daerahmu, lengkap dengan peta dan naskah pemandu.',berat:'Posisi tetapnya masih jarang. Banyak yang memulai lewat komunitas, pemda, atau usaha sendiri.',pindah:['riset','gis','amdal'],tanpaPT:1,tp:'badan pengelola geopark atau museum geologi',
+ luar:'Jalur ini jarang lewat perusahaan. Cari badan pengelola geopark, Museum Geologi di Bandung, dinas pariwisata daerah, atau operator wisata alam.'}
 ];
 
 /* Sertifikasi yang relevan per bidang */

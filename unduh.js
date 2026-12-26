@@ -60,7 +60,7 @@ function susun(D, gambarLogo) {
   });
   if (D.sert.length) { judul('Sertifikat dan organisasi'); D.sert.forEach(s => para('• ' + s, f(400, 24), M, L, 35)); }
   const peringatan = () => {
-  const bt = bungkus('Status izin per Juli 2026 dan bisa sudah berubah. Cari nama perusahaan mineral dan batubara di minerbaone.esdm.go.id sebelum melamar. Skor adalah kemiripan profil, bukan peluang diterima.', f(400, 21), L - 130), hb = 66 + bt.length * 31 + 16;
+  const bt = bungkus('Izin per Juli 2026 bisa sudah berubah, cek di minerbaone.esdm.go.id. Skor adalah kemiripan profil, bukan peluang diterima. Rekrutmen resmi tidak memungut biaya.', f(400, 21), L - 130), hb = 66 + bt.length * 31 + 16;
   jarak(10); blok(hb + 12, (c, y) => {
     kotak(c, M, y, L, hb, 14, '#a91f14'); c.fillStyle = c.strokeStyle = '#ffcf4d'; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(M + 52, y + 24); c.lineTo(M + 78, y + 68); c.lineTo(M + 26, y + 68); c.closePath(); c.fill(); c.stroke();
     c.strokeStyle = c.fillStyle = '#2a1500'; c.lineCap = 'round'; c.beginPath(); c.moveTo(M + 52, y + 38); c.lineTo(M + 52, y + 52); c.stroke(); c.beginPath(); c.arc(M + 52, y + 61, 3.2, 0, 7); c.fill();
@@ -68,14 +68,15 @@ function susun(D, gambarLogo) {
   });
   };
   if (D.pt.length) {
-    judul('Contoh perusahaan untuk diriset'); para('Posisi awal yang dicari: ' + D.awal + '. Ini contoh, bukan daftar lowongan.', f(400, 24), M, L, 35, C.redup); peringatan(); jarak(4);
+    judul('Contoh perusahaan untuk diriset'); para('Posisi awal yang dicari: ' + D.awal + '. Ini contoh, bukan daftar lowongan.', f(400, 24), M, L, 35, C.redup); if (D.luar) para(D.luar, f(400, 22), M, L, 31); peringatan(); jarak(4);
     for (let i = 0; i < D.pt.length; i += 2) {
       const r = D.pt.slice(i, i + 2).map(p => ({ p, a: bungkus(p.n, f(700, 25), kol), b: bungkus(p.info, f(400, 22), kol) })), h = Math.max(...r.map(x => x.a.length * 33 + x.b.length * 31)) + 56;
       blok(h, (c, y) => r.forEach((x, n) => { const X = M + n * (kol + 56); c.fillStyle = C.garis; c.fillRect(X, y, kol, 2); let q = y + 38; x.a.forEach(s => { tulis(c, s, X, q, f(700, 25)); q += 33; }); q -= 2; x.b.forEach(s => { tulis(c, s, X, q, f(400, 22), C.redup); q += 31; });
         tulis(c, x.p.tautan, X, q, f(600, 22), C.pinus); const w = lebar(x.p.tautan, f(600, 22)); c.fillStyle = C.pinus; c.fillRect(X, q + 5, w, 2); if (c.rekam) c.rekam.link.push([x.p.url, X, q - 22, w, 32]); }));
     }
   }
-  if (!D.pt.length) peringatan();
+  if (D.luar && !D.pt.length) { judul('Tempat yang bisa dituju'); para('Posisi awal yang dicari: ' + D.awal + '.', f(400, 24), M, L, 35, C.redup); para(D.luar, f(400, 24), M, L, 35); para('Skor adalah kemiripan profil, bukan peluang diterima.', f(400, 21), M, L, 35, C.redup); }
+  if (!D.pt.length && !D.luar) peringatan();
   /* kontak konsultasi: di PDF boleh pindah ke halaman yang masih punya ruang */
   blok(108, (c, y) => {
     y += 14; kotak(c, M, y, L, 94, 14, C.lapis); const jd = 'Konsultasi lebih lanjut'; tulis(c, jd, M + 30, y + 40, f(700, 26)); tulis(c, 'Bahas hasil ini bersama BAPETA Training di media sosial.', M + 30 + lebar(jd, f(700, 26)) + 20, y + 40, f(400, 21), C.redup);
@@ -96,7 +97,7 @@ async function pdf(B, judulPdf, situs) {
   const hal = [[]]; let y = 70; const bts = H - 84;
   B.forEach((b, i) => { let perlu = b.h, n = i; while (B[n].ikut && B[n + 1]) { n++; perlu += B[n].h; } if (y + Math.min(perlu, bts - 70) > bts && hal[hal.length - 1].length) { hal.push([]); y = 70; if (b.h < 60 && !b.ikut && b.g.length === 0) return; } hal[hal.length - 1].push([b, y]); y += b.h; });
   while (hal.length > 1 && hal[hal.length - 1].every(([b]) => b.g.length === 0)) hal.pop();
-  if (luwes) { const dasar = H - 74, ujung = h => h.reduce((n, [b, q]) => b.g.length ? Math.max(n, q + b.h) : n, 0), muat = h => ujung(h) + luwes.h <= dasar, akhir = hal[hal.length - 1], lain = hal.find(muat); if (muat(akhir)) akhir.push([luwes, ujung(akhir)]); else if (lain) lain.push([luwes, dasar - luwes.h]); else hal.push([[luwes, 44]]); }
+  if (luwes) { const dasar = H - 66, ujung = h => h.reduce((n, [b, q]) => b.g.length ? Math.max(n, q + b.h) : n, 0), muat = h => ujung(h) + luwes.h <= dasar, akhir = hal[hal.length - 1], lain = hal.find(muat); if (muat(akhir)) akhir.push([luwes, ujung(akhir)]); else if (lain) lain.push([luwes, dasar - luwes.h]); else hal.push([[luwes, 44]]); }
   const enc = new TextEncoder(), P = [], off = [0]; let pos = 0; const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; P.push(u); pos += u.length; }, obj = (n, d) => { off[n] = pos; put(`${n} 0 obj\n`); d(); put('\nendobj\n'); }, strm = (kamus, u) => { put(`<<${kamus}/Length ${u.length}>>stream\n`); put(u); put('\nendstream'); };
   put('%PDF-1.5\n%'); put(new Uint8Array([226, 227, 207, 211, 10]));
   const N = hal.length; obj(1, () => put('<</Type/Catalog/Pages 2 0 R/Lang(id-ID)>>')); obj(2, () => put(`<</Type/Pages/Count ${N}/Kids[${hal.map((_, i) => 5 + i * 3 + ' 0 R').join(' ')}]>>`));
@@ -122,8 +123,9 @@ GP.buatUnduhan = async function (D) {
 };
 GP.simpanBerkas = async function (b, nama) {
   if (self.claude && self.claude.use) { const d = await self.claude.use('downloads'); if (!d) throw new Error('unduhan'); await d.save({ filename: nama, data: b }); return 'Berkas disimpan'; }
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), berkas = new File([b], nama, { type: b.type });
+  const dalam = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|LinkedInApp|\bLine\//i.test(navigator.userAgent), ios = dalam || /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), berkas = new File([b], nama, { type: b.type });
   if (ios && navigator.canShare && navigator.canShare({ files: [berkas] })) { try { await navigator.share({ files: [berkas] }); return ''; } catch (e) { if (e.name === 'AbortError') return ''; } }
+  if (dalam) throw new Error('peramban dalam aplikasi');
   const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = nama; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return 'Berkas diunduh';
 };
 }
